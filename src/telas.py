@@ -3,7 +3,7 @@ import math
 from functools import lru_cache
 from . import pygame_hd as pygame
 from .ensaios import ENSAIOS, INDICE_ARANHA
-from . import abertura_bosque, ambiental, arte_ilustrada
+from . import abertura_bosque, ambiental, arte_ilustrada, arte_moradores, gestos_npc
 from .controles import ACOES, ROTULOS_PAD, nome_tecla
 from .narrativa import RAIZES
 from .ilustracao import (AMBAR, OSSO, PALIDO, TEAL, ROMANOS, brilho, dica_teclado, imagem, linhas,
@@ -245,8 +245,8 @@ def dialogo(a,s):
     recuo=5*(tamanho_texto(17)-17)
     painel(s,(73,344-recuo,814,139+recuo))
     x=97
-    if nome in arte_ilustrada.PERSONAGENS:
-        arte_ilustrada.personagem(s,nome,126,459-recuo,82,78)
+    if nome in arte_moradores.MODELOS:
+        arte_moradores.desenhar(s,nome,gestos_npc.pose(j,nome),126,459-recuo,retrato=True)
         x = 179
     elif nome in NPC_TAM:
         img=imagem(arte_npc(nome)+".png",76,70)

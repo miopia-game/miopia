@@ -1,3 +1,7 @@
+## SPR-07 · Gestos dos moradores
+
+Mimo, Nira e Véspera têm três sequências de 16 desenhos cada. Quando Lume chega, o morador termina seu gesto e fica em repouso. Entrar no alcance do cumprimento ou iniciar uma conversa provoca outra reação. A pose da fala continua na trilha quando o jogador fecha o diálogo. Mimo mostra o frasco ao entregar bálsamo. Na vigília, Véspera aponta o pouso durante a demonstração da fagulha. [Playtest em 1080p60](../midia/moradores-quadro-a-quadro-1080p60.mp4) · [Gestos em detalhe](../midia/moradores-quadro-a-quadro-detalhe-1080p60.mp4)
+
 ## SPR-06 · Fauna quadro a quadro
 
 As criaturas de 17 encontros usam desenhos completos para a locomoção e o combate. As variantes têm a IA própria e compartilham os desenhos da espécie. As folhas de ataque acompanham a preparação, o contato e a recuperação definidos no combate. [Fontes e preparo](../../assets/arte/movimento-v2/ORIGEM.md)

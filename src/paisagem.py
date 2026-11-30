@@ -6,6 +6,7 @@ from functools import lru_cache
 
 import pygame as sdl
 from . import pygame_hd as pygame
+from . import arte_moradores, gestos_npc
 from . import abertura_bosque, arte_bosque, arte_ilustrada, desvios_fagulha, licao_vespera, travessia_fagulha
 from . import arte_fagulha, agua_pintada, vento_pintado, folhagem_trilha
 from .arte_arena import sinais_encontro
@@ -448,11 +449,18 @@ def icone_item(s,item,x,y,w=24,h=24):
 def objeto(s,o,j,cx,tempo):
     x=o.x-cx
     if not -105<x<1065: return
+    if o.tipo == "npc" and o.nome in arte_moradores.MODELOS:
+        pose = gestos_npc.pose(j,o.nome)
+        # Na vigília Véspera olha para o pouso. Nira abre o mapa na direção da trilha.
+        olha_para_lume = o.nome == "Mimo" or (o.nome == "Véspera" and "raiz" in j.flags)
+        espelho = olha_para_lume and j.lume.rect.centerx < o.x
+        arte_moradores.desenhar(s,o.nome,pose,x,o.y,espelho=espelho)
+        if abs(o.x-j.lume.rect.centerx)<140:
+            altura = arte_moradores.ALTURAS[o.nome]
+            texto(s,o.nome,x,o.y-altura-17,14,OSSO,"forte","centerx")
+        return
     if (abertura_bosque.ativa(j) and o.x < abertura_bosque.FIM_TRILHA
             and arte_ilustrada.objeto(s,o,j,x,tempo)):
-        if o.tipo == "npc" and abs(o.x-j.lume.rect.centerx)<140:
-            altura = arte_ilustrada.PERSONAGENS[o.nome][1]
-            texto(s,o.nome,x,o.y-altura-17,14,OSSO,"forte","centerx")
         return
     if o.tipo=='lanterna':
         from .encontros import desenhar

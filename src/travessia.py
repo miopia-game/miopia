@@ -15,6 +15,7 @@ from .fases import (ARENA, CHAO, FIM_ARENA, FALAS, FASES, MEIO, RAIZ, SAIDA,
 
 
 from . import narrativa, corte_vertical, subsolo, raizes_bosque, recursos, resgates, vento_taquaral
+from . import gestos_npc
 from . import aula_sino, corrego_historia, desvios_fagulha, galeria_taquaral, licao_vespera, nicho_taquaral, rotas_borda
 
 
@@ -289,6 +290,8 @@ class Jornada:
         self.concluida = False
         self.escolha_resgate = None
         self.tempo = 0.
+        self.tempo_fala_npc = 0.
+        self.gesto_fala_npc = "fala"
         self.pontuacao = 0
         self.restauradas = 0
         self.volta = 0
@@ -723,6 +726,8 @@ class Jornada:
         return ""
 
     def recolocar(self, pos):
+        self.morador_proximo = None
+        self.visitas_npc = {}
         self.impactos_corte.clear()
         self.passagem = Passagem()
         self.lume.rect.size = (24, self.lume.ALTURA)
@@ -790,6 +795,7 @@ class Jornada:
         return True
 
     def fechar_dialogo(self):
+        gestos_npc.encerrar_conversa(self)
         self.dialogo = None
         self.escolha_resgate=None
 
@@ -1082,7 +1088,8 @@ class Jornada:
             self.passo(dt / passos, cmd if i == 0 else retido, clarao and i == 0)
             if self.estado != "jogando":
                 break
-        licao_vespera.atualizar(self)
+        sinal_da_vigia = licao_vespera.atualizar(self)
+        gestos_npc.atualizar_presenca(self, sinal_da_vigia)
         from .descoberta import revelar
         revelar(self)
         from .tutorial import atualizar as ensinar

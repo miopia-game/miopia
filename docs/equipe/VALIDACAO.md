@@ -1,3 +1,19 @@
+## SPR-07 · Gestos dos moradores
+
+A gravação usa a App em História com perfil temporário, três pontos de partida preparados no Bosque, movimento pelo teclado e E para abrir as conversas. Cada personagem percorreu os 16 desenhos da rotina, os 16 da aproximação e os 16 da fala. A versão em detalhe aproxima os pixels da própria gravação e amplifica o retrato enquanto o diálogo fica aberto. [Câmera do jogo](../midia/moradores-quadro-a-quadro-1080p60.mp4) · [Câmera aproximada](../midia/moradores-quadro-a-quadro-detalhe-1080p60.mp4)
+
+| Início | Encontro | O que observar |
+|---|---|---|
+| 0:00 | Mimo | Examina a erva, convida Lume a se aproximar e tira o frasco da bolsa. Quando a conversa não entrega bálsamo, usa a saudação de mão aberta. |
+| 0:18 | Nira | Abre o mapa, mede a distância protegendo os olhos com a mão e aponta a rota durante a fala. |
+| 0:36 | Véspera | Escuta no galho e estende o braço para o pouso. Lume conversa e lança G da borda até a marca. |
+
+Cada encontro dura 18 segundos. Lume espera, se aproxima, abre a conversa aos nove segundos e fica parado depois de fechar. O roteiro confere a pose final no cumprimento, durante a leitura e após a fala. Os testes também cobrem cruzar a borda de proximidade, voltar para uma nova visita e fechar o diálogo com o gesto em andamento. A vigia aponta no instante do lampejo e escuta Lume no posto restaurado.
+
+A captura usa passo fixo de 1/60 s. Cada filme tem 3.240 quadros e três capítulos em 1920 × 1080, com áudio do jogo. A pose final foi mantida por 3,67 a 3,93 segundos com o diálogo aberto e por 3,85 a 4 segundos após fechá-lo. A suíte passou com 551 testes e 176 subtestes.
+
+Para refazer a filmagem com as ferramentas de arte instaladas, rode `.venv/bin/python -m tools.gravar_moradores work/gestos-npc`. [Roteiro de captura](../../tools/gravar_moradores.py) · [Testes](../../tests/test_gestos_npc.py)
+
 ## SPR-06 · Fauna quadro a quadro
 
 A App executou 17 encontros preparados com perfil temporário e a IA do jogo. Em cada capítulo houve deslocamento e ataque visíveis. O observador acompanhou as células escolhidas pelo desenho do próprio ator. A seleção percorreu de 11 a 16 desenhos de locomoção por encontro. Cada clipe tem cinco segundos, gravados com uma atualização de 1/60 s por quadro. Os dois filmes têm 5.100 quadros em 1920 × 1080, 17 capítulos e áudio. A segunda câmera amplia a primeira gravação para acompanhar o animal. [Enquadramento do jogo](../midia/fauna-quadro-a-quadro-1080p60.mp4) · [Detalhe dos movimentos](../midia/fauna-quadro-a-quadro-detalhe-1080p60.mp4)

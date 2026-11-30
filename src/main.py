@@ -17,6 +17,7 @@ from src.audio import Audio
 from src.controles import ACOES, EVENTOS_PAD, PADRAO, Controles, Gamepad
 from src.ensaios import ENSAIOS, INDICE_ARANHA, SEMENTE_ARANHA, preparar_ensaio
 from src.arte_lume import imagem_lume, preparar as preparar_lume
+from src.arte_moradores import preparar as preparar_moradores
 from src.ilustracao import estilo, fonte, tinta, linhas
 from src.memoria import Memoria
 from src.paisagem import Paisagem, hud
@@ -259,6 +260,7 @@ class App:
     def jogar(self):
         self.paisagem.preparar_jornada(self.jogo)
         preparar_lume()
+        preparar_moradores()
         self.mudar("jogo")
         self.musica(self.tema_jornada())
 
@@ -691,6 +693,8 @@ class App:
             self.avancar_replay(dt)
             self.mix(dt)
             return
+        if self.estado=="jogo" and self.jogo.dialogo:
+            self.jogo.tempo_fala_npc += dt
         if self.estado=="prologo" or self.estado=="jogo" and self.jogo.dialogo:
             self.escrever(dt)
         if self.estado=="jogo" and self.impacto_restante>0:

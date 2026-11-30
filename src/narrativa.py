@@ -364,6 +364,7 @@ def ajuda_do_refugio(j, nome, texto):
 def conversar(j, nome, texto_base):
     pedido = PEDIDOS[j.etapa]
     texto = texto_base
+    balsamos = j.bolsa.estoque["balsamo"]+j.bolsa.reserva_balsamo
     entregue_antes = "pedido_entregue" in j.flags
     if j.modo == "historia" and nome in (pedido.origem, pedido.destino):
         if "pedido_entregue" in j.flags:
@@ -408,6 +409,10 @@ def conversar(j, nome, texto_base):
         resposta = entregar_a_vespera(j)
         if resposta:
             texto = resposta + ' ' + texto
+    j.gesto_fala_npc = "fala"
+    if nome == "Mimo" and j.bolsa.estoque["balsamo"]+j.bolsa.reserva_balsamo == balsamos:
+        j.gesto_fala_npc = "presenca"
+    j.tempo_fala_npc = 0.
     j.dialogo = (nome, texto)
     j.memorizar(nome, texto)
     j.eventos.append("pagina")

@@ -1,3 +1,7 @@
+## SPR-07 · Gestos dos moradores
+
+Avaliar com a equipe se a oferta do erveiro, a consulta da cartógrafa e a escuta da vigia comunicam as três personalidades antes de ler as falas. Em cada encontro, deixe Lume parado após o cumprimento e demore para avançar a fala. Avalie se as pausas deixam o gesto legível. [Playtest e verificação](VALIDACAO.md#spr-07--gestos-dos-moradores)
+
 ## SPR-06 · Fauna quadro a quadro
 
 Na gravação, observar o contato das patas do Carabídeo, o deslocamento do ventre das cobras e a estabilidade da face da Coruja ao atacar. A leitura dos golpes em velocidade normal segue para avaliação de Victor e Thierry. [Fontes e preparo](../../assets/arte/movimento-v2/ORIGEM.md)

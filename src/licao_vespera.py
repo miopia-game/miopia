@@ -6,6 +6,7 @@ from .ilustracao import AMBAR, brilho, claroes_suaves, dica_local
 from .travessia_fagulha import CHEGADA, Fagulha, prever_marca
 
 POSTO = (755, 248)
+ORIGEM_SINAL = (POSTO[0]+22, POSTO[1]-39)  # Ponta do dedo no quadro de emissão.
 PRATICADO = "praticado_fagulha_vespera"
 
 
@@ -22,6 +23,8 @@ def atualizar(j):
         j.tutorial.add(PRATICADO)
     if perto(j) and j.vespera_sinal is None and PRATICADO not in j.tutorial:
         j.vespera_sinal = j.tempo
+        return True
+    return False
 
 
 def desenhar(s,j,cx):
@@ -35,7 +38,7 @@ def desenhar(s,j,cx):
 
     # O lampejo da vigia indica a posição da marca. Só a luz de Lume ilumina o pouso.
     if PRATICADO not in j.tutorial and not f and .28 < idade < 1.2:
-        sinal = Fagulha(.28, (POSTO[0]+17, POSTO[1]-50), CHEGADA)
+        sinal = Fagulha(.28, ORIGEM_SINAL, CHEGADA)
         if idade < sinal.pouso_em:
             desenhar_voo(s, sinal, idade, cx, .68)
         else:

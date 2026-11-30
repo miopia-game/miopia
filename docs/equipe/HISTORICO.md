@@ -1,3 +1,7 @@
+## SPR-07 · Gestos dos moradores
+
+As ilustrações estáticas de Mimo, Nira e Véspera deram origem a nove folhas novas. Os gestos passaram a acontecer uma vez por visita ou conversa. Véspera aponta quando mostra o pouso da fagulha. O retrato usa o tempo de leitura e mantém a pose ao voltar à trilha. [Arte original e recortes](../arte/fontes/npcs-quadros)
+
 ## SPR-06 · Fauna quadro a quadro
 
 Os pacotes com poses articuladas deram lugar a 37 folhas de 16 desenhos. A renderização carrega a célula do instante atual. A Coruja tem asas e cabeça ilustradas juntas. [Fontes e preparo](../../assets/arte/movimento-v2/ORIGEM.md)

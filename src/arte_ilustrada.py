@@ -6,16 +6,10 @@ from . import arte_margens
 from . import pygame_hd as pygame
 
 from .fases import CHAO, FASES, GALHO_DO_MORCEGO, Terreno
-from .ilustracao import alto_contraste, imagem, original, sprite
+from .ilustracao import alto_contraste, imagem, sprite
 
 BORDA = (238, 184, 112)
 SOMBRA = (29, 19, 37)
-PERSONAGENS = {
-    "Mimo": ("pintado_mimo", 59),
-    "Nira": ("pintado_nira", 73),
-    "Véspera": ("pintado_vespera", 63),
-}
-
 FUNCOES = {
     "Mimo": ("Erveiro do abrigo", (158,194,148)),
     "Nira": ("Cartógrafa do Bosque", (171,188,208)),
@@ -167,10 +161,7 @@ def iluminar_pousos(s, j, cx, nivel, fim):
 
 def objeto(s,o,j,x,tempo):
     """Retorna se o objeto tem ilustração específica para esta cena."""
-    if o.tipo == "npc" and o.nome in PERSONAGENS:
-        _, altura = PERSONAGENS[o.nome]
-        personagem(s,o.nome,x,o.y,altura,80)
-    elif o.tipo == "registro":
+    if o.tipo == "registro":
         sprite(s,"pintado_registro",x,o.y,44,26)
     elif o.tipo == "encomenda":
         sprite(s,"mochila_bosque",x,o.y,37,29)
@@ -181,10 +172,3 @@ def objeto(s,o,j,x,tempo):
     else:
         return False
     return True
-
-
-def personagem(s,pessoa,x,y,altura,limite):
-    nome = PERSONAGENS[pessoa][0]
-    arte = original(nome + ".png")
-    escala = min(altura/arte.get_height(),limite/arte.get_width())
-    sprite(s,nome,x,y,round(arte.get_width()*escala),round(arte.get_height()*escala))
