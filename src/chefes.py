@@ -1,8 +1,6 @@
 """Encontros laterais. Toda geometria de combate usa coordenadas do mundo."""
 from dataclasses import dataclass
-from functools import lru_cache
 from math import ceil, hypot, sin
-from pathlib import Path
 
 import pygame
 
@@ -10,7 +8,6 @@ import pygame
 @dataclass(frozen=True)
 class Ficha:
     nome: str
-    folha: str
     pista: str
     janela: str
     desfecho: str
@@ -31,13 +28,13 @@ DIFICIL = Ritmo(3, .72, .44, .72, .60)
 
 
 FICHAS = (
-    Ficha("Asa Fendida", "asa-fendida", "Atraia a asa até uma raiz marcada. Observe a altura das asas.",
+    Ficha("Asa Fendida", "Atraia a asa até uma raiz marcada. Observe a altura das asas.",
           "Dorso exposto. Suba no patamar e golpeie com J.", "Asa Fendida recolhe as asas."),
-    Ficha("Tecelã do Vão", "tecela", "Gire a válvula à esquerda para romper os fios.",
+    Ficha("Tecelã do Vão", "Gire a válvula à esquerda para romper os fios.",
           "O ventre tocou o leito. Aproxime-se e golpeie com J.", "A teia solta a margem."),
-    Ficha("Casco Oco", "casco-oco", "Leve a seiva ao entalhe. Depois, acione a brasa.",
+    Ficha("Casco Oco", "Leve a seiva ao entalhe. Depois, acione a brasa.",
           "A casca se abriu. Salte até a marca e golpeie com J.", "O guardião baixa a carapaça."),
-    Ficha("A Coruja", "coruja", "Mova o sino pela válvula e toque a corda com E.",
+    Ficha("A Coruja", "Mova o sino pela válvula e toque a corda com E.",
           "Ela escuta. Suba perto da face e lance um clarão (K).", "A Coruja reconhece Lume."),
 )
 
@@ -67,21 +64,6 @@ class Trama:
 
 def aproximar(a, b, passo):
     return a + max(-passo, min(passo, b-a))
-
-
-@lru_cache(maxsize=4)
-def _quadros(nome):
-    """Folhas compartilhadas; o espelhamento acontece uma vez por pose/quadro."""
-    raiz = Path(__file__).resolve().parent.parent
-    folha = pygame.image.load(str(raiz / "assets" / "chefes" / (nome + ".png")))
-    w, h = folha.get_width() // 4, folha.get_height() // 4
-    quadros = {}
-    for pose in range(4):
-        for frame in range(4):
-            quadro = folha.subsurface((frame*w, pose*h, w, h))
-            quadros[(pose, frame, 1)] = quadro
-            quadros[(pose, frame, -1)] = pygame.transform.flip(quadro, True, False)
-    return quadros
 
 
 class Encontro:
