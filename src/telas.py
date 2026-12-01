@@ -97,6 +97,9 @@ def ensaios(a,s):
 
 def ajuda(a,s,rodape='Esc ou Enter   ·   voltar'):
     livro(a,s,"Controles","CADERNO DE CAMPO")
+    texto(s,"Vitória: restaure as quatro raízes e siga pela última saída.",373,61,14,AMBAR,"forte")
+    texto(s,"Derrota: a jornada acaba quando se esgotam as tentativas.",373,81,14,PALIDO)
+    texto(s,"Orvalho, mecanismos, inimigos e raízes rendem pontos.",373,101,14,PALIDO)
     for i,(key,acao) in enumerate(CONTROLES):
         if i < 11:
             key=dica_teclado(key)
