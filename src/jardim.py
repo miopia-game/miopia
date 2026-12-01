@@ -131,7 +131,7 @@ def interagir(j,o):
 def atualizar(j):
     for o in objetos(j):
         if o.id.startswith('jardim_gota_') and j.lume.rect.inflate(14,16).collidepoint(o.x,o.y):
-            j.cartografia.add(o.id);j.lume.energia=min(100.,j.lume.energia+20)
+            j.cartografia.add(o.id);j.lume.ganhar_brilho(20.)
             j.eventos.append('coleta')
 
 

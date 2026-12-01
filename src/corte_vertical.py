@@ -378,8 +378,8 @@ def interagir(j,o):
     if ident=="ralo_cisterna" and "ralo_aberto" not in j.cartografia:
         if not ralo_iluminado(j,o):
             if j.lume.energia<=22:
-                j.lume.energia=max(32., j.lume.energia)
-                j.notificar("O musgo do ralo devolve um pouco de luz. Use K sobre a pedra.")
+                j.lume.garantir_brilho(32.)
+                j.notificar("O musgo do ralo devolve luz. Use K sobre a pedra.")
             else:
                 j.notificar("Dois dentes sob o lodo. Deixe um clarão (K) aqui para encontrar a trava.")
             return

@@ -1,9 +1,18 @@
 import pygame
 import pytest
 
-from src import paisagem
-from src.fases import CHAO
+from src import arte_ilustrada, paisagem, pygame_hd
+from src.fases import CHAO, FASES, Terreno
 from src.ilustracao import original
+
+
+def test_casca_dos_galhos_cobre_as_pontas_do_apoio_no_bosque(app):
+    for x, y, largura in FASES[0].plataformas[1:6]:
+        galho = Terreno(pygame.Rect(x, y, largura, 16), "plataforma")
+        tela = pygame_hd.Surface((largura + 24, y + 24), pygame.SRCALPHA)
+        arte_ilustrada.terreno(tela, galho, x - 12)
+        assert all(tela.get_at((px, y + 8)).a >= 225
+                   for px in range(16, largura + 9)), (x, largura)
 
 
 @pytest.mark.parametrize("etapa", range(4))
