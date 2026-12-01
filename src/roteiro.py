@@ -60,8 +60,8 @@ FINAL = {
 }
 
 
-def cenas_do_desfecho(jogo):
-    if jogo.desfecho == 'sombrio':
+def cenas_do_desfecho(jogo, desfecho):
+    if desfecho == 'sombrio':
         return (
             ('A passagem se fecha', 'Lume fecha a passagem e toma o brilho que mantém a colônia viva. Uma a uma, as luzes se apagam. Nenhum vaga-lume sai pela raiz.', 3),
             ('As bordas secam', 'O orvalho deixa de correr. No Córrego, Casca gira a roda até o fim, mas os canais ficam vazios.', 1),
