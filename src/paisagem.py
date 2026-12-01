@@ -376,6 +376,9 @@ def terreno(s,t,camera,i):
         pygame.draw.line(s,(172,141,89),(r.left-2,r.bottom-41),(r.right+3,r.bottom-45),3)
         return
     if t.tipo=="teto":
+        if i in (1, 3):
+            s.blit(arte_margens.beiral_solido(i, r.w, r.h), r.topleft)
+            return
         # A raiz se apoia na margem de trás. A abertura abaixo permanece legível.
         im=imagem(f"beiral_{i}.png",r.w+12,r.h)
         x,y=r.left,r.bottom

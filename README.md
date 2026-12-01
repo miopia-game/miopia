@@ -59,7 +59,7 @@ O jogo usa **Python 3** e [Pygame Community Edition 2.5.8](requirements.txt), a 
 
 ## Regras da campanha
 
-- **Desfechos.** Atravesse os quatro biomas. Em cada um, reúna três gotas de orvalho, supere o guardião e interaja com a raiz. Depois de restaurar a quarta raiz, siga pela última saída e decida o destino da colônia. Cada escolha tem epílogo e créditos finais. No pós-jogo da restauração, use `E` na última saída para assistir a qualquer um dos finais e depois retomar a exploração com seu progresso salvo.
+- **Desfechos.** Atravesse os quatro biomas. Em cada um, reúna três gotas de orvalho, supere o guardião e interaja com a raiz. Depois da quarta raiz, use `E` na última saída para decidir o destino de Lume e da colônia. Cada escolha encerra a jornada com seis cenas e os créditos finais. Uma campanha concluída na versão anterior pode assistir aos dois epílogos usando `E` na mesma saída e voltar à exploração.
 - **Derrota e retorno.** Ao morrer, Lume perde uma tentativa. Quando elas se esgotam, a jornada registra a derrota. Na tela de morte, você pode voltar ao último marco ou ao menu. Durante a partida, a pausa também permite voltar ao marco.
 - **Pontuação.** Coletar orvalho, abrir mecanismos, vencer inimigos e restaurar raízes rende pontos. A tela de vitória mostra pontos e tempo. O menu **Recordes** registra o melhor resultado. Na partida, o HUD mostra vida, brilho, orvalho e tentativas.
 

@@ -12,6 +12,7 @@ from .travessia_fagulha import CORTE_PRATICADO, ORIGEM_MORCEGO, ImpactoDoCorte, 
 from .fases import VIGIA_X, TRANCA_X
 from .fases import (ARENA, CHAO, FIM_ARENA, FALAS, FASES, MEIO, RAIZ, SAIDA,
                     RAMAIS, Objeto, Terreno, terrenos)
+from .roteiro import FINAIS_TERMINAIS
 
 
 from . import narrativa, corte_vertical, subsolo, raizes_bosque, recursos, resgates, vento_taquaral
@@ -490,7 +491,7 @@ class Jornada:
         if type(concluida) is not bool:raise ValueError('Desfecho salvo inválido')
         jogo.concluida=concluida
         desfecho = dados.get('desfecho')
-        permitidos = (None, 'restaurado', 'sombrio') if concluida else (None, 'escolha')
+        permitidos = (None, 'restaurado', *FINAIS_TERMINAIS) if concluida else (None, 'escolha')
         if desfecho not in permitidos or desfecho == 'escolha' and etapa != 3:
             raise ValueError('Desfecho salvo inválido')
         jogo.desfecho = desfecho or ('restaurado' if concluida else None)
@@ -532,7 +533,7 @@ class Jornada:
                 jogo.lume.recuperacao_brilho = recuperacao
         if jogo.desfecho == 'escolha':
             jogo.estado = 'escolha_final'
-        elif jogo.desfecho == 'sombrio':
+        elif jogo.desfecho in FINAIS_TERMINAIS:
             jogo.estado = 'vitoria'
         return jogo
 
@@ -1092,7 +1093,9 @@ class Jornada:
                 self.lume.ganhar_brilho(100.)
                 self.lume.vida = 100.
                 self.eventos.append("raiz")
-                self.notificar("O orvalho corre pelas raízes de fora. O caminho responde.")
+                texto = ("O orvalho chegou à passagem. A raiz reconheceu a luz de Lume." if self.etapa == 3
+                         else "O orvalho corre pelas raízes de fora. O caminho responde.")
+                self.notificar(texto)
                 narrativa.guardar_virada(self, narrativa.RAIZES)
             else:
                 self.notificar("Há insetos cantando no galho molhado.")
@@ -1111,7 +1114,7 @@ class Jornada:
             self.entrar(self.etapa - 1, retorno=True)
 
     def concluir(self, desfecho):
-        if self.estado != 'escolha_final' or self.concluida or desfecho not in ('restaurado', 'sombrio'):
+        if self.estado != 'escolha_final' or self.concluida or desfecho not in FINAIS_TERMINAIS:
             return False
         self.desfecho = desfecho
         self.concluida = True

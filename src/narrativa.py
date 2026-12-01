@@ -459,7 +459,7 @@ RAIZES = (
     ("Primeira resposta", "Uma gota corre para fora do tronco. Véspera responde do berçário. A mancha escura segue adiante, junto ao córrego."),
     ("A comporta aberta", "A água volta a entrar nos dois braços da bifurcação. Fio deixa uma teia sobre a margem molhada. Um fio de luz alcança as taquaras."),
     ("Um caminho até Eco", "Eco atravessa a faixa de terra que secava ao vento. Lume segue os dois sinais de suas asas até a boca da figueira."),
-    ("As quatro correntes", "A Coruja acompanha os quatro cursos com a cabeça. A sombra continua entre as raízes secas, mas agora há água junto delas."),
+    ("As quatro correntes", "O orvalho alcançou a passagem fundida pelo raio. A raiz repetiu os três clarões de Lume. Do outro lado, a colônia respondeu em coro."),
 )
 
 

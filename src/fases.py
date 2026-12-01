@@ -124,8 +124,9 @@ FASES = (
     Fase(
         "Taquaral",
         ((0, 920), (1235, 1480), (1555, LARGURA)),
-        (vento_taquaral.BEIRAL, (318, 377, 146), (508, 310, 154), (685, 243, 135), (1300, 375, 135)),
-        ((1618, 350, 115, 68), vento_taquaral.ABA, vento_taquaral.POUSO),
+        (vento_taquaral.BEIRAL, (318, 377, 146), vento_taquaral.POUSO,
+         (508, 310, 154), (685, 243, 135), (1300, 375, 135)),
+        ((1618, 350, 115, 68), vento_taquaral.ABA),
         (O("eco", "npc", 245, CHAO, "Eco"), O("risca", "npc", 604, 310, "Risca"),
          O("registro", "registro", 745, 243, "Pele de taquara"),
          O("no", "no", 830, CHAO, "Acender o nó lateral"),
@@ -293,8 +294,8 @@ FALAS = {
                 "Uma veia já pulsa longe do abrigo. É assim que os perdidos acham a volta.",
                 "Deixei uma trilha em cada raiz. Agora também se vê a mata daqui."),
     "Coruja": ("Antes do raio, toquei o sino quando a água deixou a borda. Do tronco só veio silêncio.",
-               "Bati o sino antes do raio, quando a água deixou a borda. Quando o raio me feriu, as batidas pareciam vir de todo lado. Você respondeu nos três ninhos. Falta devolver as gotas à última raiz.",
-               "Agora escuto as quatro correntes. Quando o sino tocar, vou ficar junto à margem. Quero ouvir quem vem de longe."),
+               "Bati o sino antes do raio, quando a água deixou a borda. Você respondeu nos três ninhos. Cada resposta ficou na madeira, e a raiz reconheceu a sua lanterna. Devolva o orvalho para que as quatro correntes cheguem à passagem.",
+               "Escuto as quatro correntes. Ao tocar a passagem, sua lanterna será puxada pela raiz. Entregá-la abre o caminho. Inverter a corrente traz para você a luz de quem ainda está preso do outro lado."),
 }
 
 
@@ -302,8 +303,9 @@ def terrenos(indice, flags):
     fase = FASES[indice]
     out = []
     def add(x, y, w, h, tipo):
-        out.append(Terreno(pygame.Rect(x, y, w, h), tipo,
-                           apoio_preciso=indice == 3 and tipo == "plataforma"))
+        apoio_preciso = (tipo == "plataforma" and indice == 3
+                         or tipo == "teto" and indice in (1, 3))
+        out.append(Terreno(pygame.Rect(x, y, w, h), tipo, apoio_preciso=apoio_preciso))
 
     for left, right in fase.pisos:
         add(left, CHAO, right - left, 128, "chao")

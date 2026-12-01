@@ -22,7 +22,7 @@ from src.ilustracao import estilo, fonte, tinta, linhas
 from src.memoria import Memoria
 from src.paisagem import Paisagem, hud
 from src.replay_aranha import GravacaoAranha, HistoricoCheio, gravar_tentativa, iterar_reproducao, ler_tentativa
-from src.roteiro import EFEITOS_RAIZ, PROLOGO, cenas_do_desfecho
+from src.roteiro import EFEITOS_RAIZ, ESCOLHAS_FINAIS, FINAIS_TERMINAIS, PROLOGO, cenas_do_desfecho
 from src.travessia import Comando, DIFICULDADES, Jornada
 
 ACEITAR = (pygame.K_RETURN,pygame.K_KP_ENTER,pygame.K_SPACE)
@@ -135,7 +135,7 @@ class App:
         j=self.jogo
         if j.estado=="derrota":
             return [("Retomar do marco" if j.modo=="historia" else "Tentar outra noite"),"Voltar ao menu"]
-        if j.desfecho == 'sombrio':
+        if j.desfecho in FINAIS_TERMINAIS:
             return ['Rever epílogo e créditos', 'Voltar ao menu']
         if j.estado=='vitoria' and j.modo=='historia':return ['Explorar a floresta','Voltar ao menu']
         return ["Voltar ao menu"]
@@ -257,7 +257,7 @@ class App:
             self.mudar('escolha_final')
             self.musica('historia')
             return
-        if self.jogo.desfecho == 'sombrio':
+        if self.jogo.desfecho in FINAIS_TERMINAIS:
             self.mostrar_fim_da_historia()
             return
         if modo=="historia" and not continuar:
@@ -365,7 +365,17 @@ class App:
         self.musica_do_desfecho(self.jogo.desfecho)
 
     def cancelar_confirmacao(self):
-        self.mudar({'nova': 'menu', 'final_sombrio': 'escolha_final'}.get(self.confirmacao, 'pausa'))
+        if self.confirmacao in FINAIS_TERMINAIS:
+            self.mudar('escolha_final')
+        else:
+            self.mudar('menu' if self.confirmacao == 'nova' else 'pausa')
+
+    def voltar_da_escolha(self):
+        if self.jogo.estado == 'escolha_final':
+            self.jogo.desfecho = None
+            self.jogo.estado = 'jogando'
+            self.salvar_campanha()
+        self.jogar()
 
     def confirmar(self,motivo,titulo,msg,acao):
         self.confirmacao=motivo
@@ -483,7 +493,7 @@ class App:
         elif estado=="confirmar":
             if i==0: self.cancelar_confirmacao()
             elif self.confirmacao=="nova": self.iniciar("historia")
-            elif self.confirmacao=='final_sombrio': self.decidir_desfecho('sombrio')
+            elif self.confirmacao in FINAIS_TERMINAIS: self.decidir_desfecho(self.confirmacao)
             elif self.ensaio is not None:
                 self.comecar_ensaio(self.ensaio,self.jogo.dificuldade)
             else:
@@ -503,20 +513,17 @@ class App:
                 self.mudar("ajustes")
         elif estado=="acessibilidade": self.ajustar_acessibilidade(1)
         elif estado=='escolha_final':
+            desfecho, _, titulo, mensagem, acao = ESCOLHAS_FINAIS[i]
             if self.jogo.concluida:
-                self.iniciar_epilogo(('restaurado', 'sombrio')[i])
-            elif i == 0:
-                self.decidir_desfecho('restaurado')
+                self.iniciar_epilogo(desfecho)
             else:
-                self.confirmar('final_sombrio', 'Apagar a luz da colônia?',
-                               'Os vaga-lumes vão morrer e a floresta ficará no breu. A escolha encerra esta jornada.',
-                               'Apagar a colônia')
+                self.confirmar(desfecho, titulo, mensagem, acao)
         elif estado=='creditos_finais': self.fechar_creditos_finais()
         elif estado=="fim":
             if self.ensaio==INDICE_ARANHA:
                 if i==0: self.comecar_ensaio(self.ensaio,self.jogo.dificuldade)
                 else: self.voltar_aos_ensaios()
-            elif i==0 and self.jogo.desfecho=='sombrio':
+            elif i==0 and self.jogo.desfecho in FINAIS_TERMINAIS:
                 self.iniciar_epilogo()
             elif i==0 and self.jogo.estado=='vitoria' and self.jogo.modo=='historia':
                 self.jogo.estado='jogando'
@@ -717,7 +724,7 @@ class App:
             elif est=="ajustes": self.mudar(self.anterior)
             elif est in ("controles","acessibilidade"): self.mudar("ajustes")
             elif est=="confirmar": self.cancelar_confirmacao()
-            elif est=='escolha_final' and self.jogo.concluida: self.jogar()
+            elif est=='escolha_final': self.voltar_da_escolha()
             elif est=='creditos_finais': self.fechar_creditos_finais()
             elif est=="morte": return
             elif est=="menu": self.rodando=False
