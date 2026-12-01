@@ -8,7 +8,8 @@ def descansar(j,o):
         cargas=min(j.bolsa.reserva_balsamo,max(0,j.bolsa.capacidade_balsamo-j.bolsa.estoque['balsamo']))
         if cargas:
             j.bolsa.reserva_balsamo-=cargas;j.bolsa.receber('balsamo',cargas)
-        j.lume.energia=j.lume.vida=100.;j.eventos.append('coleta')
+        j.lume.ganhar_brilho(100.)
+        j.lume.vida=100.;j.eventos.append('coleta')
         j.notificar('Vida e brilho restaurados. '+j.objetivo,7.)
         return
     marca='descanso_'+o.id
@@ -30,7 +31,8 @@ def descansar(j,o):
         j.notificar('Reserva esgotada. Bálsamo recupera vida/brilho; orvalho e acertos recuperam brilho. Marcos guardam retorno.',6.)
         return
     j.flags.add(marca)
-    j.lume.energia=j.lume.vida=100.
+    j.lume.ganhar_brilho(100.)
+    j.lume.vida=100.
     faltam=max(0,j.bolsa.capacidade_balsamo-j.bolsa.estoque['balsamo'])
     if faltam:j.bolsa.receber('balsamo',faltam)
     j.eventos.append('coleta')
@@ -39,4 +41,6 @@ def descansar(j,o):
 
 def iluminar_marco(j):
     # Pontos de retorno não fornecem cura repetível na campanha.
-    if not limitado(j):j.lume.energia=j.lume.vida=100.
+    if not limitado(j):
+        j.lume.ganhar_brilho(100.)
+        j.lume.vida=100.

@@ -1,3 +1,11 @@
+## S46 · Integração das revisões do Caio e do Iago
+
+Integrar os pacotes de jogo S42–S43 e S44 à revisão Full HD com recarga. Conferir as pontas dos galhos, o começo dos avisos sonoros, a atribuição da equipe e o aviso de licença. A leitura em movimento e a mixagem seguem para avaliação de Thierry. [Verificação](VALIDACAO.md#s46--integração-das-revisões-do-caio-e-do-iago)
+
+## S45 · Recuperação de brilho
+
+Ao esgotar o brilho, o HUD deve mostrar a recarga em vermelho e devolver o halo portátil ao completar a barra. Com brilho restante, recuperar aos poucos fora de combate. Verificar gasto pela App, pausa em combate, compatibilidade de save, morte e retorno. Ritmo e leitura do HUD ficam para avaliação de Thierry. [Regras e verificação](VALIDACAO.md#s45--recuperação-de-brilho)
+
 ## SPR-07 · Gestos dos moradores
 
 Avaliar com a equipe se a oferta do erveiro, a consulta da cartógrafa e a escuta da vigia comunicam as três personalidades antes de ler as falas. Em cada encontro, deixe Lume parado após o cumprimento e demore para avançar a fala. Avalie se as pausas deixam o gesto legível. [Playtest e verificação](VALIDACAO.md#spr-07--gestos-dos-moradores)

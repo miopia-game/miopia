@@ -36,6 +36,7 @@ class Audio:
         self.ativos=(0.,0.,0.)
         self.niveis=[0.,0.,0.]
         self.silencio=0.
+        self.aviso_local=0.
         self.fundo=1.
         self.proximo_batimento=0.
         self.passo_alterno=False
@@ -115,7 +116,9 @@ class Audio:
         livre.set_volume(esq*ganho, dire*ganho)
         livre.play(som)
         if not presenca and nome != "pouso_fagulha":
-            self.silencio = .38
+            self.silencio = max(self.silencio, .38)
+            if nome.startswith("aviso_"):
+                self.aviso_local = .16
         return True
 
     def ambiente(self,*,combate,energia,raizes,suspenso=False):
@@ -137,8 +140,14 @@ class Audio:
     def atualizar(self,dt):
         if not self.disponivel: return
         self.silencio=max(0.,self.silencio-dt)
-        alvo = .65 if self.silencio else 1.
-        tempo = .07 if self.silencio else .48
+        self.aviso_local=max(0.,self.aviso_local-dt)
+        if self.aviso_local:
+            # Abre espaço para o início dos avisos de ataque.
+            alvo, tempo = .45, .018
+        elif self.silencio:
+            alvo, tempo = .65, .07
+        else:
+            alvo, tempo = 1., .48
         self.fundo += (alvo-self.fundo)*(1-math.exp(-dt/tempo))
         for i,destino in enumerate(self.ativos):
             self.niveis[i]+=(destino-self.niveis[i])*min(1,dt*5)

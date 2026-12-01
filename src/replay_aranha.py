@@ -48,7 +48,8 @@ def estado(j):
     return {
         "tempo": round(j.tempo, 6), "estado": j.estado,
         "lume": ponto(l.rect.center), "velocidade": ponto((l.vx, l.vy)),
-        "energia": round(l.energia, 4), 'vida':round(l.vida,4), "vidas": l.vidas, "bolsa": j.bolsa.salvar(j.tempo),
+        "energia": round(l.energia, 4), "recuperacao_brilho": round(l.recuperacao_brilho, 4),
+        'vida':round(l.vida,4), "vidas": l.vidas, "bolsa": j.bolsa.salvar(j.tempo),
         "aranha": ponto(e.rect.center), "vida_aranha": e.vida, "fase_aranha": e.estado,
         "decisoes": e.sequencia, "tecnica": e.tecnica,
         "projeteis": [ponto(projetil.pos) for projetil in e.projeteis],

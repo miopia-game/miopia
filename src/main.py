@@ -213,7 +213,8 @@ class App:
         if self.ensaio is not None or not j or j.modo!="historia" or j.estado not in ("jogando","caido","vitoria","derrota"): return
         if not forcar and self.relogio<self.proximo_save:return
         self.proximo_save=self.relogio+.65
-        assinatura=(j.etapa,j.pontuacao,j.lume.vidas,round(j.lume.energia),round(j.lume.vida),j.checkpoint,len(j.diario),
+        assinatura=(j.etapa,j.pontuacao,j.lume.vidas,round(j.lume.energia),round(j.lume.vida),
+                    round(j.lume.recuperacao_brilho),j.checkpoint,len(j.diario),
                     tuple(sorted(j.flags)),j.bolsa.revisao,j.lume.arma.equipamento,j.em_vertical,j.marco_vertical,frozenset(j.cartografia),frozenset(j.explorado),j.missao,
                     j.concluida,tuple((k,v['oficio'],v['premio']) for k,v in sorted(j.sobreviventes.items())),
                     tuple((m['celula'],m['tipo']) for m in j.marcas),j.dificuldade,j.dificuldade_pendente)
