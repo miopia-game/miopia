@@ -81,11 +81,28 @@ function Instalar-Uv($uv) {
         $url = "https://releases.astral.sh/github/uv/releases/download/$versaoUv/uv-$alvo-pc-windows-msvc.zip"
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
         Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $zip -TimeoutSec 180
-        if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $sha) {
+        $dados = [IO.File]::OpenRead($zip)
+        $algoritmo = [Security.Cryptography.SHA256]::Create()
+        try {
+            $hash = [BitConverter]::ToString($algoritmo.ComputeHash($dados)).Replace('-', '')
+        } finally {
+            $algoritmo.Dispose()
+            $dados.Dispose()
+        }
+        if ($hash -ne $sha) {
             throw 'O download do uv nao corresponde ao checksum publicado.'
         }
-        Expand-Archive -LiteralPath $zip -DestinationPath $temporario
-        Move-Item -LiteralPath (Join-Path $temporario 'uv.exe') -Destination $uv -Force
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        $arquivo = [IO.Compression.ZipFile]::OpenRead($zip)
+        $binario = Join-Path $temporario 'uv.exe'
+        try {
+            $entrada = $arquivo.GetEntry('uv.exe')
+            if (!$entrada) { throw 'O arquivo oficial do uv nao contem uv.exe.' }
+            [IO.Compression.ZipFileExtensions]::ExtractToFile($entrada, $binario)
+        } finally {
+            $arquivo.Dispose()
+        }
+        Move-Item -LiteralPath $binario -Destination $uv -Force
     } finally {
         Remove-Item -LiteralPath $temporario -Recurse -Force -ErrorAction SilentlyContinue
     }
