@@ -117,8 +117,7 @@ class Lume:
 
         # O pé identifica a peça que de fato sustenta a personagem. Solos e
         # pontes continuam bloqueando para baixo mesmo encostados numa grade.
-        apoio = [t for t in solidos if r.right > t.rect.left and r.left < t.rect.right
-                 and abs(r.bottom - t.rect.top) < 1.2]
+        apoio = [t for t in solidos if abs(r.bottom - t.rect.top) < 1.2 and t.sob_os_pes(r)]
         desceu = (cmd.baixo and cmd.salto and self.chao and apoio
                   and all(t.descida for t in apoio))
         if desceu:
@@ -214,7 +213,7 @@ class Lume:
                 continue
             if self.ignorar_topo is not None and t.descida and abs(t.rect.top-self.ignorar_topo)<1.2:
                 continue
-            if self.vy >= 0 and old.bottom <= t.rect.top + .5:
+            if self.vy >= 0 and old.bottom <= t.rect.top + .5 and t.sob_os_pes(r):
                 r.bottom = t.rect.top
                 self.vy = 0.
                 self.chao = True
@@ -615,7 +614,9 @@ class Jornada:
         if self.tranca_fechada:
             out.append(Terreno(pygame.Rect(TRANCA_X, 223, 36, CHAO-223), "tranca"))
         if self.boss:
-            out.extend(Terreno(rect, "arena") for rect in self.boss.apoios())
+            coruja = self.boss.indice == 3
+            out.extend(Terreno(rect, "arena", apoio_preciso=coruja, libera_descida=coruja)
+                       for rect in self.boss.apoios())
         if self.etapa == 0 and self.vestigios:
             from .abertura_bosque import BROTO, broto_aceso
             if broto_aceso(self):
@@ -824,7 +825,9 @@ class Jornada:
 
     def trocar_item(self):
         if self.estado == "jogando" and not self.dialogo:
-            self.notificar(self.bolsa.trocar())
+            aviso = self.bolsa.trocar()
+            if not self.bolsa.quantidade:
+                self.notificar(aviso)
         return self.bolsa.item.nome
 
     def usar_item(self):
@@ -1161,8 +1164,7 @@ class Jornada:
     def passo(self, dt, cmd, clarao):
         l = self.lume
         if l.chao and not l.em_corda and l.vida>0 and any(
-                abs(l.rect.bottom-t.rect.top)<1.5 and l.rect.right>t.rect.left
-                and l.rect.left<t.rect.right for t in self.solidos):
+                abs(l.rect.bottom-t.rect.top)<1.5 and t.sob_os_pes(l.rect) for t in self.solidos):
             self.retorno_queda = tuple(l.rect.midbottom)
             aula_sino.pisar(self)
         antes = self.tempo
@@ -1209,8 +1211,8 @@ class Jornada:
         limite=raizes_bosque.limite_queda(self) if raizes_bosque.ativo(self) else subsolo.limite_queda(self)
         if galeria_taquaral.dentro(self):
             limite = galeria_taquaral.ALTURA
-        elif aula_sino.dentro(self) and self.lume.rect.bottom > 475:
-            limite = aula_sino.ALTURA
+        elif aula_sino.ativa(self):
+            limite = aula_sino.LIMITE_QUEDA
         if l.rect.top > limite:
             self.recuperar_queda()
             return
