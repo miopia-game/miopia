@@ -332,6 +332,7 @@ class Jornada:
         self.motivo_morte = ""
         self.sobreviventes = {}
         self.concluida = False
+        self.desfecho = None
         self.escolha_resgate = None
         self.tempo = 0.
         self.tempo_fala_npc = 0.
@@ -436,6 +437,7 @@ class Jornada:
             "bolsa": self.bolsa.salvar(self.tempo),
             'arma': self.lume.arma.equipamento,
             'sobreviventes':{k:dict(v) for k,v in self.sobreviventes.items()},'concluida':self.concluida,
+            'desfecho':self.desfecho,
             "fases": [{ "volta": volta, "etapa": etapa, "flags": sorted(flags)}
                       for (volta, etapa), flags in sorted(self.historico.items())],
         }
@@ -487,6 +489,11 @@ class Jornada:
         concluida=dados.get('concluida',jogo.restauradas>=4 and jogo.modo=='historia')
         if type(concluida) is not bool:raise ValueError('Desfecho salvo inválido')
         jogo.concluida=concluida
+        desfecho = dados.get('desfecho')
+        permitidos = (None, 'restaurado', 'sombrio') if concluida else (None, 'escolha')
+        if desfecho not in permitidos or desfecho == 'escolha' and etapa != 3:
+            raise ValueError('Desfecho salvo inválido')
+        jogo.desfecho = desfecho or ('restaurado' if concluida else None)
         jogo.diario = [(str(titulo), str(texto)) for titulo, texto in dados["diario"]]
         jogo.tempo = max(0., float(dados["tempo"]))
         jogo.bolsa = narrativa.Bolsa.carregar(dados.get("bolsa"), jogo.tempo)
@@ -523,6 +530,10 @@ class Jornada:
             jogo.lume.energia=max(0.,min(100.,energia));jogo.lume.vida=max(0.,min(100.,vida))
             if jogo.lume.recuperando_brilho:
                 jogo.lume.recuperacao_brilho = recuperacao
+        if jogo.desfecho == 'escolha':
+            jogo.estado = 'escolha_final'
+        elif jogo.desfecho == 'sombrio':
+            jogo.estado = 'vitoria'
         return jogo
 
     @property
@@ -1091,13 +1102,21 @@ class Jornada:
                 if self.concluida:
                     self.notificar('A floresta continua aberta. Volte pelos biomas e procure quem ficou para trás.',6.)
                 else:
-                    self.concluida=True
-                    self.estado = "vitoria"
-                    self.eventos.append("vitoria")
+                    self.desfecho = 'escolha'
+                    self.estado = 'escolha_final'
             else:
                 self.entrar(self.etapa + 1)
         elif o.tipo == "voltar":
             self.entrar(self.etapa - 1, retorno=True)
+
+    def concluir(self, desfecho):
+        if self.estado != 'escolha_final' or desfecho not in ('restaurado', 'sombrio'):
+            return False
+        self.desfecho = desfecho
+        self.concluida = True
+        self.estado = 'vitoria'
+        self.eventos.append('derrota' if desfecho == 'sombrio' else 'vitoria')
+        return True
 
     def update(self, dt, cmd=None):
         self.eventos = []

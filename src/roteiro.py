@@ -54,8 +54,30 @@ FINAL = {
     "vitoria": ("O turno da borda",
         "Ao amanhecer, Brasa leva a primeira gota para fora do tronco. Casca abre os dois canais. A Coruja ouve a água chegar onde antes só havia silêncio."),
     "derrota": ("Quando a raiz silencia",
-        "A última fagulha se apaga. No abrigo, Mimo ainda guarda lugar para quem ficou nas bordas. O marco guarda o caminho de volta."),
+        "A última fagulha de Lume se apaga. O orvalho para de correr e, no abrigo, Mimo deixa uma luz acesa à espera de quem saiu. O último marco guarda o caminho para uma nova tentativa."),
+    "sombrio": ("A floresta sem luz",
+        "Lume fechou a passagem e apagou a colônia. Sem vaga-lumes para guiar a volta e sem orvalho nas bordas, a floresta ficou no breu."),
 }
+
+
+def cenas_do_desfecho(jogo):
+    if jogo.desfecho == 'sombrio':
+        return (
+            ('A passagem se fecha', 'Lume fecha a passagem e toma o brilho que mantém a colônia viva. Uma a uma, as luzes se apagam. Nenhum vaga-lume sai pela raiz.', 3),
+            ('As bordas secam', 'O orvalho deixa de correr. No Córrego, Casca gira a roda até o fim, mas os canais ficam vazios.', 1),
+            ('A floresta sem luz', 'Mimo espera um sinal que não vem. Ao amanhecer, a figueira está de pé. A vida da mata se recolheu ao breu.', 0),
+        )
+    from .resgates import mensagem_final
+
+    detalhe = epilogo(jogo) or mensagem_final(jogo)
+    return (
+        ('A água volta às raízes', 'A Coruja pousa ao lado do sino. Pela primeira vez desde a seca, o orvalho corre da figueira até as bordas da mata.', 3),
+        ('O retorno da colônia', 'Lume abre a passagem. Os vaga-lumes saem pelas raízes e marcam a trilha com luz. No Córrego, Casca vê a água chegar às duas margens.', 1),
+        ('Os caminhos se reencontram', detalhe, 2),
+        ('Você salvou a floresta', 'No Bosque, novos brotos se abrem onde a terra voltou a receber água. A colônia tem um caminho para casa. Parabéns por levar a luz de volta à mata.', 0),
+    )
+
+
 def epilogo(jogo):
     entregues = [i for i in range(4) if "pedido_entregue" in jogo.historico.get((0, i), ())]
     cenas = (

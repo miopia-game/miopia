@@ -22,7 +22,7 @@ from src.ilustracao import estilo, fonte, tinta, linhas
 from src.memoria import Memoria
 from src.paisagem import Paisagem, hud
 from src.replay_aranha import GravacaoAranha, HistoricoCheio, gravar_tentativa, iterar_reproducao, ler_tentativa
-from src.roteiro import EFEITOS_RAIZ, PROLOGO
+from src.roteiro import EFEITOS_RAIZ, PROLOGO, cenas_do_desfecho
 from src.travessia import Comando, DIFICULDADES, Jornada
 
 ACEITAR = (pygame.K_RETURN,pygame.K_KP_ENTER,pygame.K_SPACE)
@@ -135,6 +135,8 @@ class App:
         j=self.jogo
         if j.estado=="derrota":
             return [("Retomar do marco" if j.modo=="historia" else "Tentar outra noite"),"Voltar ao menu"]
+        if j.desfecho == 'sombrio':
+            return ['Rever epílogo e créditos', 'Voltar ao menu']
         if j.estado=='vitoria' and j.modo=='historia':return ['Explorar a floresta','Voltar ao menu']
         return ["Voltar ao menu"]
 
@@ -210,13 +212,13 @@ class App:
 
     def salvar_campanha(self,forcar=True):
         j=self.jogo
-        if self.ensaio is not None or not j or j.modo!="historia" or j.estado not in ("jogando","caido","vitoria","derrota"): return
+        if self.ensaio is not None or not j or j.modo!="historia" or j.estado not in ("jogando","caido","vitoria","derrota","escolha_final"): return
         if not forcar and self.relogio<self.proximo_save:return
         self.proximo_save=self.relogio+.65
         assinatura=(j.etapa,j.pontuacao,j.lume.vidas,round(j.lume.energia),round(j.lume.vida),
                     round(j.lume.recuperacao_brilho),j.checkpoint,len(j.diario),
                     tuple(sorted(j.flags)),j.bolsa.revisao,j.lume.arma.equipamento,j.em_vertical,j.marco_vertical,frozenset(j.cartografia),frozenset(j.explorado),j.missao,
-                    j.concluida,tuple((k,v['oficio'],v['premio']) for k,v in sorted(j.sobreviventes.items())),
+                    j.concluida,j.desfecho,tuple((k,v['oficio'],v['premio']) for k,v in sorted(j.sobreviventes.items())),
                     tuple((m['celula'],m['tipo']) for m in j.marcas),j.dificuldade,j.dificuldade_pendente)
         assinatura+=(tuple((g['regiao'],g['x'],g['y']) for g in j.globos),frozenset(j.tochas),frozenset(j.nucleos),frozenset(j.tutorial),
                      frozenset(j.pisadas_escuta))
@@ -231,7 +233,8 @@ class App:
 
     def registrar_resultado(self):
         j = self.jogo
-        self.resultados_pendentes.append((j.modo, j.estado, j.volta*4+j.etapa+1, j.pontuacao, j.tempo))
+        resultado = 'final_sombrio' if j.desfecho == 'sombrio' else j.estado
+        self.resultados_pendentes.append((j.modo, resultado, j.volta*4+j.etapa+1, j.pontuacao, j.tempo))
         self.salvar_campanha()
 
     def iniciar(self,modo,continuar=False):
@@ -250,6 +253,13 @@ class App:
             if modo=='historia':self.jogo.flags.add('ouviu_resgates')
         self.ultimo_save=None
         self.salvar_campanha()
+        if self.jogo.estado == 'escolha_final':
+            self.mudar('escolha_final')
+            self.musica('historia')
+            return
+        if self.jogo.desfecho == 'sombrio':
+            self.mostrar_fim_da_historia()
+            return
         if modo=="historia" and not continuar:
             self.quadro=0
             self.mudar("prologo")
@@ -268,7 +278,7 @@ class App:
     def nova_fala(self,msg):
         self.pagina_fala=0
         self.alvos=[];self.selecao=0
-        if self.estado=='prologo':self.fala_paginas=[msg]
+        if self.estado in ('prologo', 'epilogo'):self.fala_paginas=[msg]
         else:
             escolha=self.jogo and self.jogo.escolha_resgate is not None
             if escolha:
@@ -306,6 +316,12 @@ class App:
             self.quadro+=1
             if self.quadro==len(PROLOGO): self.jogar()
             else: self.nova_fala(PROLOGO[self.quadro][1])
+        elif self.estado == 'epilogo':
+            self.quadro += 1
+            if self.quadro == len(self.cenas_finais):
+                self.abrir_creditos_finais()
+            else:
+                self.nova_fala(self.cenas_finais[self.quadro][1])
         else:
             if self.jogo.escolha_resgate is not None:
                 from src.resgates import escolher
@@ -316,6 +332,33 @@ class App:
                 return
             self.jogo.fechar_dialogo()
             self.bordas.clear()
+
+    def decidir_desfecho(self, desfecho):
+        if self.jogo.concluir(desfecho):
+            if self.ensaio is None:
+                self.registrar_resultado()
+            self.iniciar_epilogo()
+
+    def musica_do_desfecho(self):
+        self.musica('derrota' if self.jogo.desfecho == 'sombrio' else 'vitoria')
+
+    def iniciar_epilogo(self):
+        self.cenas_finais = cenas_do_desfecho(self.jogo)
+        self.quadro = 0
+        self.mudar('epilogo')
+        self.nova_fala(self.cenas_finais[0][1])
+        self.musica_do_desfecho()
+
+    def abrir_creditos_finais(self):
+        self.mudar('creditos_finais')
+        self.musica('creditos')
+
+    def mostrar_fim_da_historia(self):
+        self.mudar('fim')
+        self.musica_do_desfecho()
+
+    def cancelar_confirmacao(self):
+        self.mudar({'nova': 'menu', 'final_sombrio': 'escolha_final'}.get(self.confirmacao, 'pausa'))
 
     def confirmar(self,motivo,titulo,msg,acao):
         self.confirmacao=motivo
@@ -431,8 +474,9 @@ class App:
             elif self.ensaio is not None: self.voltar_aos_ensaios()
             else: self.menu()
         elif estado=="confirmar":
-            if i==0: self.mudar("menu" if self.confirmacao=="nova" else "pausa")
+            if i==0: self.cancelar_confirmacao()
             elif self.confirmacao=="nova": self.iniciar("historia")
+            elif self.confirmacao=='final_sombrio': self.decidir_desfecho('sombrio')
             elif self.ensaio is not None:
                 self.comecar_ensaio(self.ensaio,self.jogo.dificuldade)
             else:
@@ -451,10 +495,20 @@ class App:
             else:
                 self.mudar("ajustes")
         elif estado=="acessibilidade": self.ajustar_acessibilidade(1)
+        elif estado=='escolha_final':
+            if i == 0:
+                self.decidir_desfecho('restaurado')
+            else:
+                self.confirmar('final_sombrio', 'Apagar a luz da colônia?',
+                               'Os vaga-lumes vão morrer e a floresta ficará no breu. A escolha encerra esta jornada.',
+                               'Apagar a colônia')
+        elif estado=='creditos_finais': self.mostrar_fim_da_historia()
         elif estado=="fim":
             if self.ensaio==INDICE_ARANHA:
                 if i==0: self.comecar_ensaio(self.ensaio,self.jogo.dificuldade)
                 else: self.voltar_aos_ensaios()
+            elif i==0 and self.jogo.desfecho=='sombrio':
+                self.iniciar_epilogo()
             elif i==0 and self.jogo.estado=='vitoria' and self.jogo.modo=='historia':
                 self.jogo.estado='jogando'
                 self.salvar_campanha();self.jogar()
@@ -560,8 +614,8 @@ class App:
                     if e.type==pygame.MOUSEBUTTONDOWN: self.ativar()
                     return
             if e.type==pygame.MOUSEBUTTONDOWN:
-                if self.estado=="prologo" or (self.estado=="jogo" and self.jogo.dialogo): self.avancar_fala()
-                elif self.estado in ("capitulo","ajuda","creditos","recordes") or self.estado=="registro" and self.resposta is not None:
+                if self.estado in ('prologo', 'epilogo') or (self.estado=="jogo" and self.jogo.dialogo): self.avancar_fala()
+                elif self.estado in ("capitulo","ajuda","creditos","creditos_finais","recordes") or self.estado=="registro" and self.resposta is not None:
                     self.ativar()
             return
         if e.type!=pygame.KEYDOWN or getattr(e,"repeat",False): return
@@ -588,6 +642,9 @@ class App:
             if self.ultimo_replay is not None: self.assistir_tentativa(self.ultimo_replay)
         elif est=="prologo":
             if k==pygame.K_ESCAPE: self.jogar()
+            elif k in ACEITAR: self.avancar_fala()
+        elif est=='epilogo':
+            if k==pygame.K_ESCAPE: self.abrir_creditos_finais()
             elif k in ACEITAR: self.avancar_fala()
         elif est=="jogo":
             tecla = k if pad else PADRAO.get(self.controles.indice.get(k))
@@ -650,7 +707,8 @@ class App:
             if est in ("registro","capitulo"): self.jogar()
             elif est=="ajustes": self.mudar(self.anterior)
             elif est in ("controles","acessibilidade"): self.mudar("ajustes")
-            elif est=="confirmar": self.mudar("menu" if self.confirmacao=="nova" else "pausa")
+            elif est=="confirmar": self.cancelar_confirmacao()
+            elif est=='creditos_finais': self.mostrar_fim_da_historia()
             elif est=="morte": return
             elif est=="menu": self.rodando=False
             else: self.menu()
@@ -659,7 +717,7 @@ class App:
         elif k in ACEITAR: self.ativar()
         elif k in (pygame.K_UP,pygame.K_DOWN,pygame.K_w,pygame.K_s):
             quant={"menu":len(self.menu_nomes()),"pausa":5,"ajustes":8,"controles":len(ACOES)+2,"acessibilidade":5,
-                   "confirmar":2,"morte":2,"ensaios":len(ENSAIOS)+1,
+                   "confirmar":2,"morte":2,"escolha_final":2,"ensaios":len(ENSAIOS)+1,
                    "fim":len(self.fim_nomes()) if est=="fim" else 0,"registro":3}.get(est,0)
             if quant:
                 self.selecao=(self.selecao+(-1 if k in (pygame.K_UP,pygame.K_w) else 1))%quant
@@ -696,7 +754,7 @@ class App:
             return
         if self.estado=="jogo" and self.jogo.dialogo:
             self.jogo.tempo_fala_npc += dt
-        if self.estado=="prologo" or self.estado=="jogo" and self.jogo.dialogo:
+        if self.estado in ('prologo', 'epilogo') or self.estado=="jogo" and self.jogo.dialogo:
             self.escrever(dt)
         if self.estado=="jogo" and self.impacto_restante>0:
             # A fila de KEYDOWN permanece intacta durante o breve impacto.
@@ -736,6 +794,10 @@ class App:
                 else: self.salvar_campanha()
                 self.mudar("morte")
                 self.musica("derrota")
+            elif j.estado=='escolha_final':
+                self.salvar_campanha()
+                self.mudar('escolha_final')
+                self.musica('historia')
             elif j.estado!="jogando":
                 self.fechar_tentativa(j.estado)
                 if self.ensaio is None:
@@ -815,7 +877,8 @@ class App:
             if j.dialogo: telas.dialogo(self,s)
             if self.estado=="pausa": telas.pausa(self,s)
             return
-        renderer={"menu":telas.menu,"prologo":telas.cena,"ajuda":telas.ajuda,"creditos":telas.creditos,
+        renderer={"menu":telas.menu,"prologo":telas.cena,"epilogo":telas.epilogo_final,
+                  "escolha_final":telas.escolha_final,"ajuda":telas.ajuda,"creditos":telas.creditos,"creditos_finais":telas.creditos,
                   "ensaios":telas.ensaios,"confirmar":telas.confirmar,"ajustes":telas.opcoes_ajustes,"capitulo":telas.capitulo,
                   "registro":telas.registro,"fim":telas.fim,"recordes":telas.recordes,"diario":telas.diario,
                   "controles":telas.remapeamento,"acessibilidade":telas.acessibilidade}
