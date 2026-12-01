@@ -54,7 +54,7 @@ ENSAIOS = (
     Ensaio('Jardim do Último Sinal',1,(2510,790),(),
            'Fale com Tila na ponte. Busque o orvalho na copa. A grade da estufa leva à calha de Bento.'),
     Ensaio('Último chamado',3,(ARENA+75,CHAO),('meio','marco','roldana','contrapeso','eco_antigo'),
-           'E recolhe orvalho e K responde no ninho ativo. Leia a altura dos rasantes. Nas faixas verticais, saia da mira das penas.'),
+           'E recolhe orvalho no ninho ativo. Desvie do ataque e use K quando aparecer Brecha. Nas faixas verticais, saia da mira das penas.'),
     Ensaio('Floresta reacesa',0,(450,CHAO),(),
            'Atravesse a ponte de Véspera e fale com Tila na forquilha. M → Missões e pedidos acompanha a amarra. Vá ao Córrego para visitar Bento.'),
     Ensaio('Escuta dos ataques',0,(160,CHAO),(),

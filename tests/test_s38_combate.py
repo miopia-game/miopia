@@ -129,7 +129,7 @@ def test_pavio_indica_tempo_e_mantem_o_clarao_mais_longo(app):
     assert j.raio == pytest.approx(alcance+65.)
     tecla(app, pygame.K_k)
     passo(app)
-    assert j.lume.energia == 58. and j.vestigios[-1].duracao == 9.
+    assert j.lume.energia == 58. and j.vestigios[-1].duracao == 14.
     tempo = j.tempo
     bolsa = Bolsa.carregar(j.salvar()["bolsa"], tempo)
     assert bolsa.efeitos_ativos(tempo+2) == ["Pavio 10 s"]

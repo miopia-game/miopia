@@ -21,9 +21,18 @@ def devolver(app, e):
     j.recolocar((alvo(e)[0], e.chao))
     tecla(app, pygame.K_e)
     passo(app)
+    esperar_brecha(app, e)
     j.lume.pulso_cd = 0
     tecla(app, pygame.K_k)
     passo(app)
+
+
+def esperar_brecha(app, e):
+    for _ in range(300):
+        if e.estado == "coro_brecha":
+            return
+        passo(app)
+    raise AssertionError("A Coruja não abriu a brecha")
 
 
 def esperar_aviso(app, e):
@@ -50,7 +59,7 @@ def test_queda_de_penas_mantem_o_alvo_e_distingue_esquiva_de_contato(app, esquiv
             assert e.coro_faixas == (4020,)
         else:
             break
-    assert e.estado == "coro_busca" and not e.coro_faixas
+    assert e.estado == "coro_brecha" and not e.coro_faixas
     assert (j.lume.vida == vida) == esquiva
 
 

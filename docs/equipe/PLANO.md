@@ -1,3 +1,15 @@
+## S47 · Guardiões, apoios e luz de Lume
+
+| ID | Tarefa | Aceite |
+|---|---|---|
+| S47.1 | Pressão da Coruja e do Último Chamado | A mira permanece fixa depois do aviso, o jogador no alto pode ser atingido, e os três ninhos têm brechas alcançáveis pelo teclado. |
+| S47.2 | Dano dos cortes comuns | Reduzir o dano de J contra guardiões conforme a dificuldade e preservar golpes luminosos e críticos. |
+| S47.3 | Cadência e variedade | Asa e Tecelã mudam de fase pela vida. As novas trajetórias podem acertar e permitem esquiva após o aviso. |
+| S47.4 | Leitura dos ataques e do terreno | A trajetória anunciada acompanha o ataque real, o início do aviso sonoro fica audível e a casca acompanha os apoios no Bosque e nos outros biomas. |
+| S47.5 | Brilho natural, recarga e clarão | Dobrar o raio natural, acrescentar 5 s à iluminação de K e acelerar a recarga parcial fora de combate. A barra vermelha leva 20 s para completar sozinha. |
+
+Thierry avalia a dificuldade, a leitura das bordas em movimento e os avisos com áudio real. [Verificação](VALIDACAO.md#s47--guardiões-apoios-e-luz-de-lume)
+
 ## S46 · Integração das revisões do Caio e do Iago
 
 Integrar os pacotes de jogo S42–S43 e S44 à revisão Full HD com recarga. Conferir as pontas dos galhos, o começo dos avisos sonoros, a atribuição da equipe e o aviso de licença. A leitura em movimento e a mixagem seguem para avaliação de Thierry. [Verificação](VALIDACAO.md#s46--integração-das-revisões-do-caio-e-do-iago)

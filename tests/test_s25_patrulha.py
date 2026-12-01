@@ -5,6 +5,7 @@ from src import encontros, luzes_mundo
 from src.ensaios import ENSAIOS
 from src.fases import CHAO
 from src.travessia import Jornada
+from src.visao import DURACAO
 from tests.test_s20_raiz import ir, passo, tecla
 
 
@@ -101,7 +102,7 @@ def test_clarao_libera_dois_golpes_e_morte_limpa_ameacas(app):
             sobreposicao = True
             break
     assert sobreposicao and jogo.lume.energia < 100
-    for _ in range(450):
+    for _ in range(round(DURACAO * 60) + 60):
         passo(app)
         if not jogo.vestigios and len(em_ataque(grupo)) <= 1:
             break

@@ -16,7 +16,7 @@ ITENS = (
     Item('globo','Globo de vaga-lume','F fixa uma luz de alcance 440 px permanentemente no local. Não some ao morrer. Guarde para um caminho escuro.'),
     Item('semente_luz','Núcleo de clareira','Recolhido após derrotar uma patrulha ou mini-chefe. E na tocha da clareira acende sua região.',False,True),
     Item("balsamo", "Bálsamo de Mimo", "Recupera até 35 de vida e 35 de brilho. Guarde para depois de um golpe ou clarão."),
-    Item("pavio", "Pavio de pólen", "Amplia a visão por 12 s. Clarões lançados nesse tempo duram 9 s."),
+    Item("pavio", "Pavio de pólen", "Amplia a visão por 12 s. Clarões lançados nesse tempo duram 14 s."),
     Item("casulo", "Casulo de seda", "Absorve o próximo ataque de uma criatura."),
     Item("tanino", "Tanino de casca", "Amolece carapaças por 18 s: cortes dão 2,5× dano em besouros e atravessam a guarda."),
     Item("polen", "Pólen aderente", "Retarda asas por 6 s e desfaz projéteis à frente. Só gasta se atingir algo."),

@@ -65,8 +65,8 @@ def test_fagulha_nao_consume_vida_e_apaga_sem_debitar_de_novo(app):
     assert j.lume.energia == 80-CUSTO
     p.esperar(460)
     assert j.fagulha_ativa is None and j.lume.vida == vida
-    assert j.lume.energia == pytest.approx(80-CUSTO + 2.*(j.tempo-inicio-3.))
-    assert j.raio == 90+.38*j.lume.energia
+    assert j.lume.energia == pytest.approx(80-CUSTO + 5.*(j.tempo-inicio-3.))
+    assert j.raio == 2. * (90 + .38*j.lume.energia)
 
 
 def test_desvios_aparecem_no_pouso_da_fagulha_e_ficam_no_save(app):

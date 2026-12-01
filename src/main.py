@@ -764,7 +764,7 @@ class App:
         for ev in dict.fromkeys(j.eventos):
             if ev=="aviso" and j.boss:
                 ev=j.boss.som_aviso
-                if not self.audio.tocar_local(ev,j.boss.x,j.lume.rect.centerx):
+                if not self.audio.tocar_local(ev,j.boss.x,j.lume.rect.centerx,aviso_de_chefe=True):
                     self.audio.tocar(ev,aviso_de_chefe=True)
                 continue
             self.som(ev)

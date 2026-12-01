@@ -23,6 +23,7 @@ def test_ultimo_chamado_reproduz_aviso_e_atenua_a_musica(app, saturado):
     assert 'aviso' in j.eventos
     voz = pygame.mixer.Channel(5 if saturado else 12)
     assert voz.get_sound() is app.audio.fx['coruja_eco']
+    assert app.audio.aviso_local > 0
     assert app.audio.silencio > 0 and pygame.mixer.music.get_volume() < volume
 
     pygame.event.post(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_F10))

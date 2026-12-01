@@ -34,6 +34,10 @@ def perto(e, corpo):
     return hypot(corpo.centerx-alvo(e)[0], corpo.centery-alvo(e)[1]) < 98+6*e.aliados
 
 
+def pode_responder(e):
+    return e.estado == "coro_brecha"
+
+
 def avisar(e, corpo, eventos):
     x, _ = alvo(e)
     e.coro_turno += 1
@@ -41,7 +45,9 @@ def avisar(e, corpo, eventos):
     e.frente = 1 if x >= e.x else -1
     e.destino = max(e.esq, min(e.dir, x+e.frente*120))
     e.alvo_y = e.chao-(13 if e.coro_turno % 2 else 32)
-    if e.coro_sinais and e.coro_turno % 2:
+    alto = corpo.bottom < e.chao - 42
+    e.coro_faixas = ()
+    if (e.coro_sinais or alto) and e.coro_turno % 2:
         centro = max(e.inicio+MEIA_FAIXA, min(e.inicio+e.largura-MEIA_FAIXA, round(corpo.centerx)))
         e.coro_faixas = (centro,)
         if e.coro_sinais == 2:
@@ -49,6 +55,11 @@ def avisar(e, corpo, eventos):
             e.coro_faixas += (centro+lado*105,)
     e._mudar("coro_aviso", .50 + .28*e.ritmo.janela + .04*e.aliados)
     eventos.append("aviso")
+
+
+def abrir_brecha(e):
+    e.coro_faixas = ()
+    e._mudar("coro_brecha", .95 + .25*e.ritmo.janela + .10*e.aliados)
 
 
 def altura_das_penas(e):
@@ -62,7 +73,7 @@ def atualizar(e, dt, corpo, clarao, interagir, eventos):
     if interagir and e.coro_gota and perto(e, corpo):
         e.coro_gota = False
         eventos.append("gota_final")
-    if clarao and perto(e, corpo):
+    if clarao and pode_responder(e) and perto(e, corpo):
         e.coro_sinais += 1
         e.coro_turno = 0
         e.coro_faixas = ()
@@ -76,7 +87,11 @@ def atualizar(e, dt, corpo, clarao, interagir, eventos):
         else:
             e._mudar("coro_resposta", .69)
         return
-    if e.estado in ("coro_inicio", "coro_resposta", "coro_busca"):
+    if pode_responder(e):
+        if e.tempo <= 0:
+            e.coro_gota = True
+            e._mudar("coro_busca", .42)
+    elif e.estado in ("coro_inicio", "coro_resposta", "coro_busca"):
         x, _ = alvo(e)
         outro = e.dir if x < (e.esq+e.dir)/2 else e.esq
         e.x = aproximar(e.x, outro, dt*420)
@@ -96,11 +111,10 @@ def atualizar(e, dt, corpo, clarao, interagir, eventos):
         for x in e.coro_faixas:
             e._colisao(corpo, pygame.FRect(x-MEIA_FAIXA, y-24, 2*MEIA_FAIXA, 27), eventos)
         if e.tempo <= 0:
-            e.coro_faixas = ()
-            e._mudar("coro_busca", .60)
+            abrir_brecha(e)
     elif e.estado == "coro_investida":
         e.x = aproximar(e.x, e.destino, dt*610)
         e.y = e.alvo_y
         e._colisao(corpo, pygame.FRect(e.x-34, e.y-12, 68, 20), eventos)
         if abs(e.x-e.destino) < .01 or e.tempo <= 0:
-            e._mudar("coro_busca", .60)
+            abrir_brecha(e)

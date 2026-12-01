@@ -8,6 +8,7 @@ from .ilustracao import imagem, original
 SUBSOLO = ((32, 30, 39), (30, 38, 45), (48, 37, 36), (39, 29, 44))
 LARGURA = 820
 ALTURA = 61
+CASCA = ((101, 49, 48), (61, 77, 73), (94, 69, 48), (74, 58, 81))
 
 
 @lru_cache(maxsize=4)
@@ -42,8 +43,17 @@ def chao(s, r, bioma):
         s.blit(trecho, (x, r.y), (0, 0, largura, min(r.h, ALTURA)))
 
 
+def base_de_apoio(s, r, bioma):
+    """Preenche a casca abaixo do topo físico onde a pintura é transparente."""
+    x, y, direita = r.x, r.y, r.right - 1
+    pygame.draw.polygon(s, CASCA[bioma], (
+        (x, y), (direita, y), (direita, y+5), (direita-3, y+8),
+        (r.centerx, y+10), (x+3, y+8), (x, y+5),
+    ))
+
+
 def patamar(s, r, bioma, espelho):
     altura = max(19, min(48, round(r.w * .18)))
     arte = imagem(f"margens/patamar-{bioma}.png", r.w + 6, altura, espelho)
-    # A linha de apoio da arte está a 12% da altura; pontas irregulares passam da caixa.
+    base_de_apoio(s, r, bioma)
     pygame.blit(s, arte, (r.x - 3, r.y - round(altura * .12)))

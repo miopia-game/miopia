@@ -4,7 +4,7 @@ from math import cos, hypot, sin, tau
 from .ilustracao import AMBAR, brilho, dica_teclado, texto
 from . import pygame_hd as pygame
 
-from . import arte_golpes_fauna as golpes, arte_inimigos as fauna, movimento_arte
+from . import arte_golpes_fauna as golpes, arte_inimigos as fauna, arte_margens, movimento_arte
 from .chefes import ESCURO, FERRUGEM, FIO, OURO, PELE, TEAL
 
 GUARDIOES = (("asa-fendida", (147, 108)), ("tecela", (146, 140)),
@@ -60,6 +60,7 @@ def _apoio(surf, rect, indice):
     x,y,w,h = rect
     nome = ("galho", "galho", "bambu", "pedra")[indice]
     corpo = _peca(nome,w,h+17)
+    arte_margens.base_de_apoio(surf, rect, indice)
     surf.blit(corpo,(x,y-2))
     pygame.draw.line(surf, (166,173,140), (x+2,y+1),(x+w-3,y+1),1)
 
@@ -213,6 +214,8 @@ def _sinais_do_chamado(surf, e, cx, cy):
         elif indice == e.coro_sinais:
             pygame.draw.circle(surf, OURO, (x,y), 23, 2)
             pygame.draw.lines(surf, OURO, False, [(x-9,y+6), (x,y-7), (x+9,y+6)], 2)
+            if e.estado == "coro_brecha":
+                pygame.draw.circle(surf, FIO, (x,y), 29, 2)
             for n in range(e.aliados):
                 desloc = (n-(e.aliados-1)/2)*31
                 vagalume(surf,x+desloc,y-45,e.relogio+n,OURO,'tila',.5)
@@ -225,12 +228,66 @@ def _sinais_do_chamado(surf, e, cx, cy):
                 golpes.pena(surf,(x+dx,y+dy-9),(dx*.015,1),FIO,1.28)
 
 
+def _trajetoria(surf, a, b, cx, cy):
+    x, y = a[0]-cx, a[1]-cy
+    dx, dy = b[0]-a[0], b[1]-a[1]
+    distancia = hypot(dx, dy)
+    if distancia < 1:
+        return
+    for inicio in range(0, round(distancia), 19):
+        p, q = inicio/distancia, min(1., (inicio+10)/distancia)
+        pygame.draw.line(surf, FERRUGEM, (x+dx*p,y+dy*p), (x+dx*q,y+dy*q), 2)
+
+
+def _marcar_trajetoria(surf, e, cx, cy):
+    linha = e.x, e.alvo_y
+    alvo = e.destino, e.alvo_y
+    if e.estado == "coro_aviso":
+        from .ultimo_chamado import MEIA_FAIXA
+        if e.coro_faixas:
+            for centro in e.coro_faixas:
+                for x in (centro-MEIA_FAIXA, centro+MEIA_FAIXA):
+                    _trajetoria(surf, (x,e.chao-236), (x,e.chao), cx, cy)
+            return
+    elif e.indice == 0:
+        if e.asa_diagonal:
+            linha = e.x, e.asa_origem_y
+    elif e.indice == 1:
+        linha = e.fio_origem
+        if e.segundo_fio is not None:
+            _trajetoria(surf, linha, e.segundo_fio, cx, cy)
+    elif e.indice == 2:
+        if e.tecnica in ('salto', 'chifre_alto') and e.estado == "aviso":
+            from .casco import ponto_chifre_alto, ponto_salto
+            origem = e.x, e.y
+            pontos = [origem]
+            for n in range(1, 9):
+                p = n/8
+                if e.tecnica == 'chifre_alto':
+                    ponto = ponto_chifre_alto(origem, e.destino, e.alvo_y, e.chao-35, p)
+                else:
+                    ponto = ponto_salto(origem, e.destino, e.alvo_y, p)
+                pontos.append(ponto)
+            for a, b in zip(pontos, pontos[1:]):
+                _trajetoria(surf, a, b, cx, cy)
+            return
+    else:
+        if e.tecnica == 'penas':
+            from .coruja import vetores_penas
+            for vx, vy in vetores_penas(e):
+                _trajetoria(surf, (e.x,e.y), (e.x+vx*1.8,e.y+vy*1.8), cx, cy)
+            return
+        if e.tecnica == 'garra':
+            linha = e.x, e.origem_garra_y
+    _trajetoria(surf, linha, alvo, cx, cy)
+
+
 def _sinais_do_chefe(surf, e, cx, cy):
     x, y = e.x-cx, e.y-cy
     if e.estado.startswith('coro_'):
         _sinais_do_chamado(surf,e,cx,cy)
     if e.estado in ("aviso","rastro","coro_aviso"):
-        # O aviso fica junto ao corpo. Três marcas curtas indicam que ele está preparando o golpe.
+        _marcar_trajetoria(surf, e, cx, cy)
         for j in (-1,0,1):
             pygame.draw.line(surf,FERRUGEM,(x+j*6,y-44),(x+j*10,y-51),2)
     if e.estado == "aberto":
@@ -246,7 +303,7 @@ def postura(e):
     progresso = fauna.fracao(1-e.tempo/max(.001,e.duracao_estado))
     tecnica = getattr(e, "tecnica", "")
     if e.indice == 0:
-        tecnica = ("mergulho" if e.asa_mira_no_ar else "rasante_baixo" if e.asa_rasteira
+        tecnica = ("mergulho" if e.asa_diagonal or e.asa_mira_no_ar else "rasante_baixo" if e.asa_rasteira
                    else "fagulha" if e.asa_isca else "rasante")
     elif e.indice == 1:
         if estado == "desce":
@@ -256,6 +313,8 @@ def postura(e):
             if distancia < 38:
                 return "ataque", "fio", distancia/38
         tecnica = "fio_duplo" if e.segundo_fio else "fio"
+    elif e.indice == 2 and tecnica == "chifre_alto":
+        tecnica = "salto"
     elif e.indice == 3 and estado == "recolhe_coruja" and tecnica == "penas" and e.tempo > .24:
         return "ataque", tecnica, fauna.fracao((.40-e.tempo)/.16)
 
@@ -266,7 +325,7 @@ def postura(e):
         return "ataque", estado if estado not in {"investida", "salto_casco"} else tecnica, progresso
     if estado in {"freio_casco", "recolhe_coruja", "flor"}:
         return "recuo", "salto_casco" if tecnica == "salto" else tecnica, progresso
-    if estado == "aberto":
+    if estado in ("aberto", "coro_brecha"):
         return "brecha", tecnica, progresso
     if estado == "repouso":
         return "repouso", tecnica, progresso

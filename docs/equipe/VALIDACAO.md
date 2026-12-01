@@ -1,3 +1,18 @@
+## S47 · Guardiões, apoios e luz de Lume
+
+| Cartão | Arquivos principais | Verificação |
+|---|---|---|
+| S47.1 | `coruja.py`, `ultimo_chamado.py`, `ensaios.py` | Rasante na altura ouvida, penas com contato central e Último Chamado com aviso fixo, dano, esquiva e três respostas por K. |
+| S47.2–3 | `chefes.py`, `casco.py`, `travessia.py` | Dano de J por dificuldade, preservação dos críticos e cortes de luz, fase II sem crítico e trajetórias distintas em altura. |
+| S47.4 | `arte_margens.py`, `arte_bosque.py`, `arte_ilustrada.py`, `arte_arena.py`, `audio.py`, `main.py` | Opacidade na altura dos apoios nos quatro biomas, faixas de penas em cena e redução da trilha em avisos espaciais e no canal de reserva. |
+| S47.5 | `visao.py`, `travessia.py`, `descoberta.py`, `roteiro.py`, `narrativa.py` | Clarão por 10,5 s ou 14 s com Pavio, raio natural de 218 e 256 com 50 e 100 de brilho, pistas de mapa por proximidade, recarga parcial a 5 pontos por segundo após 3 s e retorno do halo ao concluir a barra vermelha. |
+
+As capturas da App conferem o pouso de Lume na primeira raiz e as faixas da Coruja no recorte de 960 × 540. O jogo continua desenhando em 1920 × 1080. Os traços e os avisos usam as pinturas e os sons já creditados. As mudanças de regras geram outra assinatura para replays estritos. Thierry ainda avalia dificuldade, leitura dos apoios em movimento e mixagem no aparelho.
+
+Em cinco cenários pela App no normal, a Asa acertou durante saltos e a Tecelã, o Casco e a Coruja acertaram no apoio de 120 pixels de altura. No Último Chamado, antes do primeiro sinal, o mesmo apoio recebeu o primeiro acerto em 2,07 s. A versão de base ficou 24 s sem contato nesse cenário. O teste `--smoke` abriu o menu e o Bosque em Full HD com perfil temporário.
+
+A regressão geral registrou 586 testes e 176 subtestes aprovados, 3 ignorados e 2 falhas de descoberta no mapa. Com a correção do alcance de cartografia, os dois casos passaram na rechecagem de 110 testes e 36 subtestes. A verificação incluiu entrada pela App, campanha, save legado, morte e retorno. O patch aplicado na base do Iago gerou o mesmo conteúdo no índice Git com as duas configurações de fim de linha.
+
 ## S46 · Integração das revisões do Caio e do Iago
 
 Os resultados de S42–S43 e S44.1, S44.2, S44.3 e S44.5 foram comparados com a base `7b693d1` e com o trabalho da S45. A otimização de S42 usa quadrantes simétricos. A textura atual já usa quadrantes indexados de um byte por pixel, portanto segue atendendo à mesma finalidade. O texto LGPL 2.1 veio do patch S43 e foi conferido pelo hash Git do arquivo original.

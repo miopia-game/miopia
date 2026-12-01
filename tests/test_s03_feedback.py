@@ -43,17 +43,17 @@ class RodadaS03(unittest.TestCase):
         j=Jornada();j.bolsa.luz_ate=12;j.bolsa.receber('resina',1);j.aplicar_reliquias()
         j.update(1/60,Comando(clarao=True))
         v=j.vestigios[0]
-        self.assertEqual(v.duracao,9);self.assertAlmostEqual(j.lume.energia,82,delta=.1)
+        self.assertEqual(v.duracao,14);self.assertAlmostEqual(j.lume.energia,82,delta=.1)
         self.assertEqual(v.raio(1),520)
 
     def test_chefe_um_dano_por_arco_critico_maior(self):
         e=Encontro(0,0,442);r=pygame.FRect(e.x-10,e.y-10,20,20)
         corte=pygame.FRect(e.x-40,e.y-40,80,80)
         for _ in range(8):e.update(.01,r,golpe=corte,serie=1)
-        self.assertAlmostEqual(e.vida,98.84)
+        self.assertAlmostEqual(e.vida,99.246)
         e.estado='aberto';e.tempo=4
         x,y=e._marca();e.update(.01,pygame.FRect(x-10,330,20,35),golpe=pygame.FRect(x-20,y-10,40,20),serie=2)
-        self.assertAlmostEqual(e.vida,64.84)
+        self.assertAlmostEqual(e.vida,65.246)
 
     def test_avanco_consumo_unico_e_mais_dano(self):
         j=Jornada();j.update(.02,Comando(mover=1,deslize=True,golpe=True,carregado=True))

@@ -29,14 +29,17 @@ def preparar(e, corpo, eventos, continuacao=False):
     if not continuacao:
         e.combo_restante = 1 if e.fase == 2 else 0
     distancia = abs(corpo.centerx - e.x)
-    # Alternar famílias impede a sequência degenerada de saltos repetidos.
-    salto = e.ultimo_casco != 'salto' and (e.alto_t > .6 or (continuacao and distancia < 155))
-    e.tecnica = 'salto' if salto else 'varrida' if distancia < 104 else 'retorno' if continuacao else 'carga'
+    if e.alto_t > .6:
+        e.tecnica = 'chifre_alto' if e.ultimo_casco == 'salto' else 'salto'
+    elif continuacao and distancia < 155 and e.ultimo_casco != 'salto':
+        e.tecnica = 'salto'
+    else:
+        e.tecnica = 'varrida' if distancia < 104 else 'retorno' if continuacao else 'carga'
     e.ultimo_casco = e.tecnica
     e.frente = 1 if corpo.centerx >= e.x else -1
-    if salto:
+    if e.tecnica in ('salto', 'chifre_alto'):
         e.destino = max(e.esq, min(e.dir, corpo.centerx))
-        e.alvo_y = e.chao - 35.
+        e.alvo_y = corpo.centery if e.tecnica == 'chifre_alto' else e.chao - 35.
         duracao = .63 if e.fase == 1 else .54
     elif e.tecnica == 'varrida':
         e.destino = e.x + e.frente * 113
@@ -83,6 +86,13 @@ def ponto_salto(origem, destino, alvo_y, p):
     ox, oy = origem
     return (ox + (destino - ox) * min(1., p / .68),
             oy + (alvo_y - oy) * p - 155 * sin(pi * p))
+
+
+def ponto_chifre_alto(origem, destino, alvo_y, piso_y, p):
+    ox, oy = origem
+    subida = min(1., p / .55)
+    descida = max(0., (p - .55) / .45)
+    return ox + (destino-ox)*subida, oy + (alvo_y-oy)*subida + (piso_y-alvo_y)*descida
 
 
 def atualizar(e, dt, corpo, direcao, eventos, fagulha=None):
@@ -134,7 +144,7 @@ def atualizar(e, dt, corpo, direcao, eventos, fagulha=None):
         if e.tempo <= 0:
             preparar(e, corpo, eventos)
     elif e.estado == 'aviso' and e.tempo <= 0:
-        if e.tecnica == 'salto':
+        if e.tecnica in ('salto', 'chifre_alto'):
             e.origem_salto = e.x, e.y
             e.voo_t = 0.
             e._mudar('salto_casco', .76)
@@ -167,11 +177,15 @@ def atualizar(e, dt, corpo, direcao, eventos, fagulha=None):
     elif e.estado == 'salto_casco':
         e.voo_t = min(.76, e.voo_t + dt)
         p = e.voo_t / .76
-        e.x, e.y = ponto_salto(e.origem_salto,e.destino,e.alvo_y,p)
+        if e.tecnica == 'chifre_alto':
+            e.x, e.y = ponto_chifre_alto(e.origem_salto, e.destino, e.alvo_y, e.chao-35, p)
+        else:
+            e.x, e.y = ponto_salto(e.origem_salto,e.destino,e.alvo_y,p)
         e._colisao(corpo, pygame.FRect(e.x - 33, e.y - 20, 66, 52), eventos)
         if p >= 1:
             e.y = e.chao - 35.
-            e.ondas.extend(Onda(e.x, e.chao, lado * 255) for lado in (-1, 1))
+            if e.tecnica == 'salto':
+                e.ondas.extend(Onda(e.x, e.chao, lado * 255) for lado in (-1, 1))
             eventos.append('impacto')
             _terminar(e, eventos)
     elif e.estado == 'freio_casco' and e.tempo <= 0:
