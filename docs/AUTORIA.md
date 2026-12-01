@@ -9,4 +9,4 @@
 | Caio Vidotte Vrech Sousa | Ajudou a definir o tema e sua relação com os ODS. Foi um dos principais playtesters, sugeriu ferramentas e mecânicas e apontou bugs e problemas de usabilidade e continuidade. O pacote S42–S43 reúne revisões do desempenho do clarão e dos avisos da distribuição. |
 | Iago Robert da Silva Andrade | Ajudou a definir o tema e sua relação com os ODS. Foi um dos principais playtesters, sugeriu ferramentas e mecânicas e apontou bugs e problemas de usabilidade e continuidade. O pacote S44 reúne revisões da leitura dos galhos, dos primeiros instantes dos avisos sonoros e da identificação da entrega. |
 
-O relatório final A3 com evidências integradas registra a divisão das contribuições. O [histórico](HISTORICO.md) e as [licenças do runtime](../licencas-runtime/FONTES.md) registram a integração e as fontes dos componentes.
+O relatório final A3 com evidências integradas registra a divisão das contribuições. As [licenças do runtime](licencas-runtime/FONTES.md) registram as fontes dos componentes.

@@ -1,4 +1,4 @@
-"""Prepara ou repara apenas o ambiente de desenvolvimento do jogo."""
+"""Prepara ou repara o ambiente Python para abrir o jogo."""
 import os
 from pathlib import Path
 import shutil
@@ -26,7 +26,7 @@ def executar(args, verificar=False):
 
 def main():
     if not (3, 10) <= sys.version_info[:2] <= (3, 14):
-        raise RuntimeError("Use Python 3.10 a 3.14 na pasta de desenvolvimento.")
+        raise RuntimeError("Use Python 3.10 a 3.14 na pasta do jogo.")
     os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
     os.environ.setdefault("PIP_DISABLE_PIP_VERSION_CHECK", "1")
     os.environ.setdefault("PIP_NO_INPUT", "1")
@@ -49,7 +49,7 @@ def main():
                   "-r", RAIZ / "requirements.txt"], verificar=True)
         executar([BIN, "-c", TESTE], verificar=True)
     # O PID da partida substitui o do lançador em Linux; no Windows manter
-    # o processo pai permite que a janela de desenvolvimento aguarde o jogo.
+    # o processo pai permite que a janela do terminal aguarde o jogo.
     os.chdir(RAIZ)
     args = [str(BIN), "-m", "src.main", *sys.argv[1:]]
     if os.name == "nt":
@@ -61,7 +61,7 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except (OSError, RuntimeError, subprocess.CalledProcessError) as erro:
-        msg = ("Não foi possível preparar o ambiente de desenvolvimento. Verifique a conexão e o suporte "
+        msg = ("Não foi possível preparar o ambiente do jogo. Verifique a conexão e o suporte "
                "a venv/pip do seu Python. No Fedora x86_64, o pacote Miopia-Linux abre offline.\n\n" + str(erro))
         print(msg, file=sys.stderr)
         if os.name != "nt" and (os.getenv("DISPLAY") or os.getenv("WAYLAND_DISPLAY")) and shutil.which("zenity"):

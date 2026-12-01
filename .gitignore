@@ -22,6 +22,20 @@ Thumbs.db
 /docs/midia/*
 !/docs/midia/bosque-poleiro.png
 
+# Materiais internos da equipe na pasta de trabalho
+/.agents/
+/AGENTS.md
+/CLAUDE.md
+/ENTREGA.json
+/tests/
+/pytest.ini
+/qa.sh
+/requirements-dev.txt
+/requirements-arte.txt
+/docs/equipe/
+/docs/arte/fontes/
+/tools/
+
 # Saídas locais de desenvolvimento e distribuição
 /capturas/
 /distribuicao/
