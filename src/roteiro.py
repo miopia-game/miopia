@@ -73,7 +73,7 @@ def epilogo(jogo):
 
 CONTROLES = (
     ("A / D   ou   setas", "Andar. Encoste numa parede e salte para a oposta."),
-    ("Espaço", "Saltar; solte e aperte no ar para o salto duplo. Segure na queda para planar."),
+    ("Espaço", "Saltar. No ar, solte e aperte de novo. Segure na queda para planar."),
     ("S   /   S + Espaço", "Agachar / descer de uma plataforma vazada."),
     ("Shift + direção", "Deslizar. A corrente do córrego exige impulso."),
     ("E", "Conversar, operar mecanismos e abrir bolsas de trilha."),
@@ -83,7 +83,7 @@ CONTROLES = (
     ("Q   /   F", "Escolher item na bolsa / usar o item escolhido."),
     ("V", "Alterna Espinho e Agulha após a entrega do âmbar a Mimo."),
     ("Tab / M / C", "Mapa e pedidos / mapa / caderno opcional. No mapa, C centraliza."),
-    ("Mapa: + / - / WASD", "Ampliar / reduzir / mover. Arraste com mouse; botão direito marca; V troca tipo."),
+    ("Mapa: + / - / WASD", "Zoom e movimento. Arraste com o mouse. Botão direito marca. V troca o tipo."),
     ("Esc   ou   P", "Pausar. Na pausa, R retorna ao marco."),
     ("F10 / F11", "Silenciar / alternar tela cheia."),
 )

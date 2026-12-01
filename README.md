@@ -6,7 +6,7 @@ Lume enxerga bem o galho em que pisa. Para descobrir o que o espera do outro lad
 
 ![Lume e Véspera no Bosque das Samambaias. Uma fagulha ilumina o poleiro do morcego no próximo galho.](docs/midia/bosque-poleiro.png)
 
-[Jogar](#como-jogar) · [Controles](#controles) · [Ajustes e acessibilidade](#ajustes-e-acessibilidade) · [Progresso salvo](#progresso-salvo) · [Créditos](#créditos)
+[Jogar](#como-jogar) · [Regras](#regras-da-campanha) · [Controles](#controles) · [Equipe](#equipe-e-divisão-de-tarefas) · [Uso de IA](#uso-de-inteligência-artificial) · [Créditos](#créditos)
 
 ## Como jogar
 
@@ -45,6 +45,10 @@ py -3.12 -m venv .venv
 
 </details>
 
+## Tecnologia
+
+O jogo usa **Python 3** e [Pygame Community Edition 2.5.8](requirements.txt), a biblioteca usada na disciplina para entrada, desenho 2D e áudio. O laço e os estados da aplicação ficam em [`src/main.py`](src/main.py), e a simulação da campanha fica em [`src/travessia.py`](src/travessia.py). O progresso e as preferências usam SQLite pelo módulo `sqlite3` do Python. Os recursos que acompanham o jogo ficam em [`assets/`](assets/).
+
 ## Primeiros passos
 
 - **Jogar história** começa no Bosque das Samambaias. Siga pelo Córrego Fundo, Taquaral e Gruta da Figueira. Converse com os moradores, reúna orvalho e procure as raízes de cada região.
@@ -52,6 +56,12 @@ py -3.12 -m venv .venv
 - **Como jogar** reúne os comandos no próprio jogo. Durante a partida, abra o **mapa e diário** para consultar regiões visitadas, objetivos e pedidos.
 
 **Vida e brilho são reservas separadas.** O clarão e os cortes carregados usam brilho e podem consumir vida quando ele falta. A fagulha precisa de brilho suficiente e de um apoio válido à frente. Depois do pouso, ela ilumina o local por sete segundos. No galho de Véspera, observe o lampejo da vigia e vire Lume na direção do pouso.
+
+## Regras da campanha
+
+- **Vitória.** Atravesse os quatro biomas. Em cada um, reúna três gotas de orvalho, supere o guardião e interaja com a raiz. Depois de restaurar a quarta raiz, siga pela última saída. Na vitória, você pode continuar explorando ou voltar ao menu.
+- **Derrota e retorno.** Ao morrer, Lume perde uma tentativa. Quando elas se esgotam, a jornada registra a derrota. Na tela de morte, você pode voltar ao último marco ou ao menu. Durante a partida, a pausa também permite voltar ao marco.
+- **Pontuação.** Coletar orvalho, abrir mecanismos, vencer inimigos e restaurar raízes rende pontos. A tela de vitória mostra pontos e tempo. O menu **Recordes** registra o melhor resultado. Na partida, o HUD mostra vida, brilho, orvalho e tentativas.
 
 ## Controles
 
@@ -64,12 +74,12 @@ py -3.12 -m venv .venv
 | Deslizar no chão | `Shift` |
 | Corte rápido, pesado e descendente | `J` para corte rápido, `L` para pesado e `S` + `J` no ar para o descendente. |
 | Carregar um ataque de luz | `Ctrl` + `J` ou `L` |
-| Clarear os arredores ou lançar uma fagulha | `K` para o clarão. `G` para a fagulha quando disponível. |
+| Clarear os arredores ou lançar uma fagulha | `K` para o clarão. `S` + `K` no ar para frear a queda com o clarão. `G` para lançar a fagulha quando disponível. |
 | Conversar, ler e operar mecanismos | `E` |
 | Escolher ou usar um item da bolsa | `Q` para escolher. `F` para usar. |
 | Alternar entre Espinho e Agulha | `V`, depois de liberar a Agulha. |
 | Abrir o mapa e o diário ou consultar o caderno | `M` ou `Tab` para mapa e diário. `C` para o caderno da História, que ganha a primeira página ao restaurar uma raiz. |
-| Pausar ou retomar | `Esc` ou `P` |
+| Pausar, retomar ou reiniciar | `Esc` ou `P` pausa ou retoma. `R` na pausa abre a confirmação de retorno ao marco ou de repetição do ensaio. |
 | Silenciar ou alternar tela cheia | `F10` para silenciar. `F11` para tela cheia. |
 
 ### Controle
@@ -102,8 +112,47 @@ O progresso da História e as preferências ficam no banco local `miopia.sqlite3
 
 Se a variável `MIOPIA_DADOS` estiver definida, o jogo usa a pasta indicada por ela.
 
+## Equipe e divisão de tarefas
+
+**Grupo Miopia** · Universidade São Judas Tadeu · Engenharia de Software
+
+**A3 de Usabilidade, Desenvolvimento Web, Mobile e Jogos**
+
+**Docentes** Patricia Vitorino Gomes e Fabio Tadeu Doro
+
+| Integrante | Contribuições |
+| --- | --- |
+| Otávio Araújo Aredes Guedes | Desenvolveu o MVP em Pygame com exploração em visão superior, luz, orvalho e quatro biomas. |
+| Thierry Henry Rocha da Silva | Conduziu a transição para plataforma lateral. Implementou sistemas de exploração, combate, narrativa, persistência e acessibilidade. |
+| Tiago Ribeiro Gomes | Revisou e testou código. Trabalhou no salto alto do carabídeo, na separação entre Mimo e o abrigo e na perseguição vertical da Asa Fendida. |
+| Victor Bersane Jasaitis | Contribuiu com recursos visuais e acesso a ferramentas de IA. Integrou a versão jogável e ampliou o desenho para Full HD. |
+| Caio Vidotte Vrech Sousa | Ajudou a definir o tema e os ODS. Testou o jogo, apontou bugs e problemas de usabilidade e continuidade, propôs mecânicas e integrou ajustes de chefes, apoios e luz. |
+| Iago Robert da Silva Andrade | Ajudou a definir o tema e os ODS. Testou o jogo, propôs mecânicas e apontou problemas de leitura, usabilidade e continuidade. Integrou a recarga de brilho e as revisões do Bosque. |
+
+Os RAs constam no relatório acadêmico do grupo. [Registro de autoria e contribuições](docs/AUTORIA.md)
+
+## Uso de inteligência artificial
+
+A equipe usou IA generativa em todas as etapas do projeto, do planejamento e dos primeiros protótipos à implementação, à arte e à documentação. A equipe definiu as mecânicas e a direção visual, conduziu os prompts, jogou para identificar problemas e revisou as mudanças antes de integrá-las.
+
+| Ferramenta | Uso e arquivos afetados |
+| --- | --- |
+| ChatGPT | Ajudou a definir requisitos, levantar mecânicas, discutir narrativa, planejar testes e revisar textos. Esse trabalho se reflete, entre outros arquivos, em [`src/roteiro.py`](src/roteiro.py), [`src/narrativa.py`](src/narrativa.py), [`docs/AUTORIA.md`](docs/AUTORIA.md), neste README e no relatório da A3. |
+| OpenAI Codex | Ajudou a gerar, integrar, depurar, revisar e testar código Python e preparar a distribuição. Seu uso atravessou `src/`, incluindo [`src/main.py`](src/main.py), [`src/travessia.py`](src/travessia.py), [`src/chefes.py`](src/chefes.py), [`src/visao.py`](src/visao.py) e [`src/memoria.py`](src/memoria.py), e chegou aos lançadores [`rodar.sh`](rodar.sh) e [`rodar.bat`](rodar.bat) e aos testes da equipe. |
+| OpenAI ImageGen | Ajudou a gerar conceitos, cenários, personagens, objetos, interface e quadros de animação. As imagens resultantes ficam em [`assets/arte/`](assets/arte/). O [registro da arte](docs/arte/ORIGEM.md) detalha as famílias de arquivos e a preparação. |
+
+Os inimigos seguem regras de percepção, movimento e ataque implementadas em Python. O jogo pode ser executado sem conexão com ferramentas de IA.
+
+## Capturas da partida
+
+![Lume junto ao abrigo do Córrego Fundo. O HUD mostra as barras, o orvalho e as tentativas.](docs/midia/corrego-fundo.jpg)
+
 ## Créditos
 
-**Miopia** é um projeto A3 da Universidade São Judas Tadeu. A equipe é formada por Otávio Araújo Aredes Guedes, Thierry Henry Rocha da Silva, Tiago Ribeiro Gomes, Victor Bersane Jasaitis, Caio Vidotte Vrech Sousa e Iago Robert da Silva Andrade. [Contribuições da equipe](docs/AUTORIA.md)
-
-[Origem da arte](docs/arte/ORIGEM.md) · [Materiais da base acadêmica](docs/s00-origens.md) · [Licenças das fontes](assets/fontes/) · [Licenças do runtime](docs/licencas-runtime/FONTES.md)
+| Arquivos e recursos | Origem e crédito | Licença ou registro |
+| --- | --- | --- |
+| `Nunito-Regular.ttf`, `Nunito-Bold.ttf` | [The Nunito Project Authors](https://github.com/googlefonts/nunito) | [SIL Open Font License 1.1](assets/fontes/OFL.txt) |
+| `LiberationSerif-Regular.ttf` | [Liberation Fonts](https://github.com/liberation-fonts/liberation-fonts), com avisos da Google Corporation e da Red Hat | [SIL Open Font License 1.1](assets/fontes/OFL-Liberation.txt) |
+| Personagens, cenários, interface e animações em `assets/arte/` | Produção visual da equipe com OpenAI ImageGen e processamento para o jogo | [Origem da arte e arquivos](docs/arte/ORIGEM.md) · [Acervo acadêmico e pendências de procedência](docs/s00-origens.md) |
+| Trilhas, avisos e efeitos em `assets/sons/` | Síntese e composição para o projeto. A [revisão das trilhas](https://github.com/miopia-game/miopia/commit/96ed0c1) e a [revisão dos avisos](https://github.com/miopia-game/miopia/commit/5823b2b) registram etapas da produção sonora. | [Arquivos de áudio](assets/sons/) · [Histórico do acervo sonoro](https://github.com/miopia-game/miopia/commits/main/assets/sons) |
+| Bibliotecas do runtime | Pygame CE e componentes de terceiros | [Autores, fontes e licenças](docs/licencas-runtime/FONTES.md) |
