@@ -12,6 +12,8 @@ Inventário dos recursos da entrega acadêmica. Os créditos dos seis integrante
 
 As dependências do executável Linux, como Python, Pygame CE e SDL, têm [avisos e fontes próprias](licencas-runtime/FONTES.md).
 
+Quando é preciso preparar um Python separado, os atalhos baixam o [uv 0.13.10 da Astral](https://github.com/astral-sh/uv/releases/tag/0.13.10), sob licença [MIT](https://github.com/astral-sh/uv/blob/0.13.10/LICENSE-MIT) ou [Apache 2.0](https://github.com/astral-sh/uv/blob/0.13.10/LICENSE-APACHE). O uv baixa o CPython compilado pelo projeto [python-build-standalone](https://github.com/astral-sh/python-build-standalone). A distribuição contém [os avisos de licença do Python e dos componentes](https://docs.astral.sh/python-build-standalone/distributions/).
+
 ## Arte, áudio e capturas do projeto
 
 | Arquivos | Produção e registro |

@@ -1,5 +1,6 @@
 """Prepara ou repara o ambiente Python para abrir o jogo."""
 import os
+from importlib.metadata import version
 from pathlib import Path
 import shutil
 import subprocess
@@ -9,14 +10,27 @@ import time
 RAIZ = Path(__file__).resolve().parents[1]
 VENV = RAIZ / ".venv"
 BIN = VENV / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
-TESTE = """
-import pygame
-from importlib.metadata import version
-assert pygame.IS_CE and version("pygame-ce") == "2.5.8"
-from pygame import display, event, font, mixer, image, draw, transform
-assert all(hasattr(m, a) for m,a in ((display,'set_mode'),(event,'get'),(font,'Font'),
-    (mixer,'Sound'),(image,'load'),(draw,'circle'),(transform,'smoothscale')))
-"""
+
+
+def python_suportado():
+    return (3, 10) <= sys.version_info[:2] <= (3, 15)
+
+
+def ambiente_pronto():
+    if not python_suportado() or sys.prefix == sys.base_prefix:
+        return False
+    try:
+        import pygame
+        from pygame import display, event, font, mixer, image, draw, transform
+
+        return pygame.IS_CE and version("pygame-ce") == "2.5.8" and all(
+            hasattr(modulo, nome)
+            for modulo, nome in ((display, "set_mode"), (event, "get"), (font, "Font"),
+                                 (mixer, "Sound"), (image, "load"), (draw, "circle"),
+                                 (transform, "smoothscale"))
+        )
+    except (ImportError, AttributeError, OSError):
+        return False
 
 
 def executar(args, verificar=False):
@@ -24,15 +38,15 @@ def executar(args, verificar=False):
                           stderr=subprocess.DEVNULL if not verificar else None).returncode
 
 
-def main():
-    if not (3, 10) <= sys.version_info[:2] <= (3, 14):
-        raise RuntimeError("Use Python 3.10 a 3.14 na pasta do jogo.")
-    os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
+def preparar_ambiente():
+    if not python_suportado():
+        raise RuntimeError("O ambiente deste Python não é compatível com o jogo.")
     os.environ.setdefault("PIP_DISABLE_PIP_VERSION_CHECK", "1")
     os.environ.setdefault("PIP_NO_INPUT", "1")
-    teste_python = "import sys; assert sys.prefix != sys.base_prefix and (3,10) <= sys.version_info[:2] <= (3,14)"
+    teste_python = ("import sys; sys.exit(not (sys.prefix != sys.base_prefix and "
+                    "(3, 10) <= sys.version_info[:2] <= (3, 15)))")
     try:
-        valido = BIN.is_file() and executar([BIN, "-c", teste_python]) == 0
+        valido = BIN.is_file() and executar([BIN, "-E", "-c", teste_python]) == 0
     except OSError:
         valido = False
     if not valido:
@@ -40,18 +54,30 @@ def main():
             copia = RAIZ / f".venv-incompleta-{time.time_ns()}"
             VENV.rename(copia)
             print(f"Ambiente anterior guardado em {copia.name}.", flush=True)
-        executar([sys.executable, "-m", "venv", VENV], verificar=True)
-    if executar([BIN, "-c", TESTE]) != 0:
-        if executar([BIN, "-m", "pip", "--version"]) != 0:
-            executar([BIN, "-m", "ensurepip", "--upgrade"], verificar=True)
+        executar([sys.executable, "-E", "-m", "venv", VENV], verificar=True)
+    teste_ambiente = [BIN, "-E", __file__, "--ambiente-pronto"]
+    if executar(teste_ambiente) != 0:
+        if executar([BIN, "-E", "-m", "pip", "--version"]) != 0:
+            executar([BIN, "-E", "-m", "ensurepip", "--upgrade"], verificar=True)
         print("Preparando pygame-ce para o jogo…", flush=True)
-        executar([BIN, "-m", "pip", "install", "--only-binary=:all:", "--force-reinstall",
+        executar([BIN, "-E", "-m", "pip", "install", "--only-binary=:all:", "--force-reinstall",
                   "-r", RAIZ / "requirements.txt"], verificar=True)
-        executar([BIN, "-c", TESTE], verificar=True)
+        executar(teste_ambiente, verificar=True)
+
+
+def main():
+    os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
+    if sys.argv[1:] == ["--python-suportado"]:
+        return int(not python_suportado())
+    if sys.argv[1:] == ["--ambiente-pronto"]:
+        return int(not ambiente_pronto())
+    preparar_ambiente()
+    if sys.argv[1:] == ["--preparar-ambiente"]:
+        return 0
     # O PID da partida substitui o do lançador em Linux; no Windows manter
     # o processo pai permite que a janela do terminal aguarde o jogo.
     os.chdir(RAIZ)
-    args = [str(BIN), "-m", "src.main", *sys.argv[1:]]
+    args = [str(BIN), "-E", "-m", "src.main", *sys.argv[1:]]
     if os.name == "nt":
         return subprocess.call(args)
     os.execv(str(BIN), args)
@@ -61,6 +87,9 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except (OSError, RuntimeError, subprocess.CalledProcessError) as erro:
+        if sys.argv[1:] == ["--preparar-ambiente"]:
+            print(f"Falha ao preparar o ambiente com o Python instalado: {erro}", file=sys.stderr)
+            sys.exit(1)
         msg = ("Não foi possível preparar o ambiente do jogo. Verifique a conexão e o suporte "
                "a venv/pip do seu Python. No Fedora x86_64, o pacote Miopia-Linux abre offline.\n\n" + str(erro))
         print(msg, file=sys.stderr)

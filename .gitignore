@@ -1,6 +1,7 @@
 # Ambientes Python, caches e perfis locais
 .venv/
 .venv-incompleta-*/
+/.miopia-runtime/
 __pycache__/
 *.py[cod]
 .pytest_cache/
