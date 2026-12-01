@@ -339,23 +339,30 @@ class App:
                 self.registrar_resultado()
             self.iniciar_epilogo()
 
-    def musica_do_desfecho(self):
-        self.musica('derrota' if self.jogo.desfecho == 'sombrio' else 'vitoria')
+    def musica_do_desfecho(self, desfecho):
+        self.musica('derrota' if desfecho == 'sombrio' else 'vitoria')
 
-    def iniciar_epilogo(self):
-        self.cenas_finais = cenas_do_desfecho(self.jogo)
+    def iniciar_epilogo(self, desfecho=None):
+        self.desfecho_exibido = self.jogo.desfecho if desfecho is None else desfecho
+        self.cenas_finais = cenas_do_desfecho(self.jogo, self.desfecho_exibido)
         self.quadro = 0
         self.mudar('epilogo')
         self.nova_fala(self.cenas_finais[0][1])
-        self.musica_do_desfecho()
+        self.musica_do_desfecho(self.desfecho_exibido)
 
     def abrir_creditos_finais(self):
         self.mudar('creditos_finais')
         self.musica('creditos')
 
+    def fechar_creditos_finais(self):
+        if self.jogo.estado == 'jogando':
+            self.jogar()
+        else:
+            self.mostrar_fim_da_historia()
+
     def mostrar_fim_da_historia(self):
         self.mudar('fim')
-        self.musica_do_desfecho()
+        self.musica_do_desfecho(self.jogo.desfecho)
 
     def cancelar_confirmacao(self):
         self.mudar({'nova': 'menu', 'final_sombrio': 'escolha_final'}.get(self.confirmacao, 'pausa'))
@@ -496,13 +503,15 @@ class App:
                 self.mudar("ajustes")
         elif estado=="acessibilidade": self.ajustar_acessibilidade(1)
         elif estado=='escolha_final':
-            if i == 0:
+            if self.jogo.concluida:
+                self.iniciar_epilogo(('restaurado', 'sombrio')[i])
+            elif i == 0:
                 self.decidir_desfecho('restaurado')
             else:
                 self.confirmar('final_sombrio', 'Apagar a luz da colônia?',
                                'Os vaga-lumes vão morrer e a floresta ficará no breu. A escolha encerra esta jornada.',
                                'Apagar a colônia')
-        elif estado=='creditos_finais': self.mostrar_fim_da_historia()
+        elif estado=='creditos_finais': self.fechar_creditos_finais()
         elif estado=="fim":
             if self.ensaio==INDICE_ARANHA:
                 if i==0: self.comecar_ensaio(self.ensaio,self.jogo.dificuldade)
@@ -708,7 +717,8 @@ class App:
             elif est=="ajustes": self.mudar(self.anterior)
             elif est in ("controles","acessibilidade"): self.mudar("ajustes")
             elif est=="confirmar": self.cancelar_confirmacao()
-            elif est=='creditos_finais': self.mostrar_fim_da_historia()
+            elif est=='escolha_final' and self.jogo.concluida: self.jogar()
+            elif est=='creditos_finais': self.fechar_creditos_finais()
             elif est=="morte": return
             elif est=="menu": self.rodando=False
             else: self.menu()
@@ -794,8 +804,9 @@ class App:
                 else: self.salvar_campanha()
                 self.mudar("morte")
                 self.musica("derrota")
-            elif j.estado=='escolha_final':
-                self.salvar_campanha()
+            elif j.estado == 'escolha_final' or 'rever_desfechos' in j.eventos:
+                if j.estado == 'escolha_final':
+                    self.salvar_campanha()
                 self.mudar('escolha_final')
                 self.musica('historia')
             elif j.estado!="jogando":

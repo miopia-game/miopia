@@ -661,6 +661,7 @@ class Jornada:
         out.extend(Objeto(f"gota_{n}", "orvalho", x, y, "Orvalho") for n, (x, y) in
                    enumerate(self.gotas) if f"gota_{n}" not in self.flags)
         tipo_marco='marco' if recursos.limitado(self) else 'refugio'
+        rotulo_saida = "Rever os finais" if self.etapa == 3 and self.concluida else "Seguir a raiz"
         out.extend((
             Objeto("abrigo", "refugio", 70 if self.etapa == 0 else 82, CHAO, "Descansar sob a casca"),
             Objeto("abrigo_npc", "npc", 163, CHAO, ("Mimo", "Brasa", "Candeia", "Brasa")[self.etapa]),
@@ -668,7 +669,7 @@ class Jornada:
             Objeto("meio", tipo_marco, MEIO, CHAO, "Guardar retorno no ramal"),
             Objeto("marco", tipo_marco, ARENA-24, CHAO, "Guardar retorno antes da arena"),
             Objeto("raiz", "raiz", RAIZ, CHAO, "Devolver orvalho" if "raiz" not in self.flags else "Ouvir a raiz"),
-            Objeto("saida", "saida", SAIDA, CHAO, "Seguir a raiz"),
+            Objeto("saida", "saida", SAIDA, CHAO, rotulo_saida),
         ))
         if "atalho" in self.flags:
             out.append(Objeto("via", "atalho", 303, CHAO, "Voltar ao marco"))
@@ -1100,7 +1101,7 @@ class Jornada:
                 self.notificar("A trilha se abre quando a raiz recebe o orvalho.")
             elif self.etapa == 3:
                 if self.concluida:
-                    self.notificar('A floresta continua aberta. Volte pelos biomas e procure quem ficou para trás.',6.)
+                    self.eventos.append('rever_desfechos')
                 else:
                     self.desfecho = 'escolha'
                     self.estado = 'escolha_final'
@@ -1110,7 +1111,7 @@ class Jornada:
             self.entrar(self.etapa - 1, retorno=True)
 
     def concluir(self, desfecho):
-        if self.estado != 'escolha_final' or desfecho not in ('restaurado', 'sombrio'):
+        if self.estado != 'escolha_final' or self.concluida or desfecho not in ('restaurado', 'sombrio'):
             return False
         self.desfecho = desfecho
         self.concluida = True
@@ -1132,6 +1133,8 @@ class Jornada:
         if o and not examinar_apos_clarao:
             origem = self.etapa, self.em_vertical
             self.interagir(o)
+            if 'rever_desfechos' in self.eventos:
+                return
             if self.dialogo or self.estado != "jogando" or origem != (self.etapa, self.em_vertical):
                 if self.dialogo:
                     from .tutorial import confirmar

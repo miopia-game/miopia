@@ -279,6 +279,12 @@ def cena(a,s):
 
 
 def escolha_final(a,s):
+    if a.jogo.concluida:
+        livro(a,s,'Rever os finais','GRUTA DA FIGUEIRA')
+        paragrafo(s,'Escolha um epílogo para assistir. Depois dos créditos, você volta a este ponto da floresta com seu progresso salvo.',84,152,750,21,PALIDO)
+        opcoes(a,s,['Rever o final da restauração','Ver o final sombrio'],78,295,470,48)
+        texto(s,'Enter  assistir    ·    Esc  voltar à floresta',84,451,14,PALIDO)
+        return
     livro(a,s,'A última raiz','GRUTA DA FIGUEIRA')
     paragrafo(s,'Na última raiz, a colônia espera por Lume. Deixe os vaga-lumes voltarem à mata ou apague a luz que os mantém vivos.',84,152,750,21,PALIDO)
     opcoes(a,s,['Libertar a colônia','Apagar a luz da colônia'],78,295,470,48)
@@ -287,7 +293,7 @@ def escolha_final(a,s):
 
 def epilogo_final(a,s):
     titulo, _, bioma = a.cenas_finais[a.quadro]
-    sombrio = a.jogo.desfecho == 'sombrio'
+    sombrio = a.desfecho_exibido == 'sombrio'
     pygame.blit(s,imagem(f'fundo_{bioma}.jpg',960,540),(0,0))
     sombra = 152 + a.quadro * 32 if sombrio else 56
     pygame.blit(s,placa(960,540,sombra),(0,0))
