@@ -22,11 +22,12 @@ class Ritmo:
     janela: float
     dano_comum: float
     recuperacao: float
+    corte_comum: float
 
 
-SERENO = Ritmo(2, 1., 1., 1.)
-NORMAL = Ritmo(3, .86, .58, .85)
-DIFICIL = Ritmo(3, .72, .44, .72)
+SERENO = Ritmo(2, 1., 1., 1., .80)
+NORMAL = Ritmo(3, .86, .58, .85, .65)
+DIFICIL = Ritmo(3, .72, .44, .72, .60)
 
 
 FICHAS = (
@@ -104,6 +105,7 @@ class Encontro:
         self.tempo, self.relogio = 1.65, 0.
         self.duracao_estado = self.tempo
         self.progresso = 0
+        self.fase = 1
         self.vida = self.vida_max = 100.
         self.contato_corte = None
         self.ultimo_corte = None
@@ -116,12 +118,15 @@ class Encontro:
         self.atingiu = False
         self.asa_rasteira = False
         self.asa_mira_no_ar = False
+        self.asa_diagonal = False
+        self.asa_origem_y = self.y
         self.asa_isca = None
         self.ultima_fagulha = None
         self.asa_brecha_fagulha = False
         self.marca_acesa = None
         self.reacao_fagulha = ""
         self.fios = []
+        self.fio_origem = self.x, self.y
         self.segundo_fio = None
         self.tramas = []
         self.agua = self.onda = 0.
@@ -167,11 +172,13 @@ class Encontro:
         if self.estado == "chama_ninhada":
             return "Os casulos se abrem nas marcas. A cortina freia as crias próximas."
         if self.estado.startswith('coro_'):
+            if self.estado == 'coro_brecha':
+                return 'Brecha · K no ninho ativo responde ao chamado'
             if self.coro_faixas:
                 return 'Penas no alto. Mova-se antes que caiam.'
             if self.estado in ('coro_aviso', 'coro_investida'):
                 return 'Leia a altura do voo e desvie do rasante.'
-            return 'E recolhe orvalho · K responde no ninho marcado'
+            return 'E no ninho recolhe orvalho · desvie para abrir a resposta'
         if self.estado == "aberto":
             if self.reacao_fagulha == "teia":
                 return "Seda queimada · ataque o ventre com J"
@@ -187,6 +194,8 @@ class Encontro:
         if self.indice == 0 and self.estado in ("aviso", "investida"):
             if self.asa_isca:
                 return "Voo na fagulha · saia da altura da asa"
+            if self.asa_diagonal:
+                return "Mergulho · saia da trajetória diagonal"
             if self.asa_mira_no_ar:
                 return "Mude de altura · mira no ar"
             if self.asa_rasteira:
@@ -195,6 +204,8 @@ class Encontro:
         if self.indice == 1 and self.estado == "desce" and self.reacao_fagulha == "teia":
             return "O fio queimou · a Tecelã está caindo"
         if self.indice == 1 and self.estado == "aviso":
+            if self.fio_origem[0] == self.destino:
+                return "Fio de cima · mude de coluna ou abra a água"
             return ("Dois fios vindo · E na roda abre a água" if self.segundo_fio
                     else "Fio vindo · E na roda abre a água")
         if self.indice == 2:
@@ -202,6 +213,7 @@ class Encontro:
                 return 'O casco rachou: agora encadeia dois golpes. Leia o segundo aviso.'
             if self.estado == 'aviso':
                 return {'salto': 'Ele vai saltar. Mova-se e pule a onda.',
+                        'chifre_alto': 'O chifre mira o alto. Saia do apoio marcado.',
                         'varrida': 'O chifre varre a frente. Afaste-se ou passe por cima.',
                         'retorno': 'Ele muda de lado: prepare outra esquiva.',
                         'carga': 'Chifre baixo. Salte quando ele se aproximar.'}.get(self.tecnica, self.ficha.pista)
@@ -216,7 +228,7 @@ class Encontro:
                 return "Sino soou · desvie do voo até a raiz direita"
             if self.estado == 'aviso':
                 return {'garra': 'A garra desce em diagonal. Mude de altura.',
-                        'penas': 'Duas penas vindo. Saia de frente à Coruja.',
+                        'penas': 'Penas vindo. Saia da trajetória avisada.',
                         'rasante': 'Leia a altura do voo antes de saltar ou abaixar.'}.get(self.tecnica, 'O sino a leva à raiz riscada. Suba para lançar K perto da face.')
             if self.sino_movido:
                 return "E na roda toca o sino. Na raiz direita, suba e lance K perto da face exposta."
@@ -229,7 +241,8 @@ class Encontro:
         if self.estado.startswith('coro_'):
             return 'coruja_penas' if self.coro_faixas else 'coruja_eco'
         if self.indice == 2:
-            return {'salto': 'casco_salto', 'varrida': 'casco_chifre'}.get(self.tecnica, 'casco_avanco')
+            return {'salto': 'casco_salto', 'varrida': 'casco_chifre',
+                    'chifre_alto': 'casco_chifre'}.get(self.tecnica, 'casco_avanco')
         if self.indice == 3:
             return {'garra': 'coruja_garra', 'penas': 'coruja_penas'}.get(self.tecnica, 'pressagio')
         if self.indice==0 and self.asa_rasteira:
@@ -402,6 +415,7 @@ class Encontro:
         eventos.append('chefe_resolvido')
 
     def _aviso_investida(self, destino, y, duracao, impacta, eventos):
+        self.asa_diagonal = False
         self.destino = max(self.esq, min(self.dir, destino))
         self.alvo_y = y
         self.frente = 1 if self.destino > self.x else -1
@@ -410,9 +424,14 @@ class Encontro:
         eventos.append("aviso")
 
     def _voar(self, dt, corpo, eventos, velocidade, fagulha=None):
-        self.y = self.alvo_y
-        self.x = aproximar(self.x, self.destino, velocidade*dt)
-        # A faixa anunciada permanece na mesma altura até o fim do voo.
+        if self.asa_diagonal:
+            dx, dy = self.destino-self.x, self.alvo_y-self.y
+            fracao = min(1., velocidade*dt/max(.01, hypot(dx, dy)))
+            self.x += dx*fracao
+            self.y += dy*fracao
+        else:
+            self.y = self.alvo_y
+            self.x = aproximar(self.x, self.destino, velocidade*dt)
         faixa = pygame.FRect(self.x-32, self.y-12, 64, 19)
         self._colisao(corpo, faixa, eventos)
         if abs(self.x-self.destino) < .01:
@@ -428,7 +447,7 @@ class Encontro:
                 self.y = self.chao - (57 if self.indice == 0 else 72)
                 janela = 2.8
                 if self.indice == 0:
-                    janela = 2.1 if self.progresso else 3.8
+                    janela = 2.1 if self.fase == 2 else 3.8
                 self._abrir(janela, eventos)
             else:
                 self._mudar("busca", .95*self.ritmo.recuperacao)
@@ -439,7 +458,7 @@ class Encontro:
                       and abs(corpo.bottom - a.top) <= 3), None)
         self.asa_mira_no_ar = apoio is None and corpo.bottom <= self.chao - 45
         # No chão e nos apoios, a segunda fase alterna ataques baixos e de peito.
-        self.asa_rasteira = not self.asa_mira_no_ar and self.progresso > 0 and (
+        self.asa_rasteira = not self.asa_mira_no_ar and self.fase == 2 and (
             corpo.height <= 24 or (not self.asa_rasteira and corpo.bottom >= self.chao - 20))
         if self.asa_mira_no_ar:
             return corpo.centery
@@ -468,8 +487,12 @@ class Encontro:
                     self.destino = self.dir if destino < (self.esq+self.dir)/2 else self.esq
                 else:
                     altura = self._asa_altura_da_mira(corpo)
-                    self._aviso_investida(destino, altura, .78 if self.progresso else .95,
+                    self._aviso_investida(destino, altura, .78 if self.fase == 2 else .95,
                                          impacta, eventos)
+                    self.asa_diagonal = not impacta and self.turno % 2 == 1
+                    if self.asa_diagonal:
+                        self.asa_origem_y = altura - 70
+                    self.turno += 1
         elif self.estado == "contorna":
             self.x = aproximar(self.x, self.destino, 330*dt)
             self.frente = 1 if self.destino >= self.x else -1
@@ -477,11 +500,15 @@ class Encontro:
             if self.tempo <= 0:
                 self._mudar("busca", .35)
         elif self.estado == "aviso":
-            self.y = aproximar(self.y, self.alvo_y, dt*170)
+            altura = self.asa_origem_y if self.asa_diagonal else self.alvo_y
+            self.y = aproximar(self.y, altura, dt*240 if self.asa_diagonal else dt*170)
             if self.tempo <= 0:
+                if self.asa_diagonal:
+                    self.y = self.asa_origem_y
                 self._mudar("investida", 2.)
         elif self.estado == "investida":
-            self._voar(dt, corpo, eventos, 552 if self.asa_rasteira else 498, fagulha)
+            velocidade = 520 if self.asa_diagonal else 552 if self.asa_rasteira else 498
+            self._voar(dt, corpo, eventos, velocidade, fagulha)
 
     def _tecela(self, dt, corpo, eventos, fagulha):
         # A roda abre a água imediatamente. A aranha cai quando um fio tenso
@@ -496,7 +523,7 @@ class Encontro:
             self.y = aproximar(self.y, self.chao-31, dt*215)
             if self.tempo <= 0:
                 self.y = self.chao-31
-                janela = 2.85 if self.reacao_fagulha == "teia" or self.progresso else 4.8
+                janela = 2.85 if self.reacao_fagulha == "teia" or self.fase == 2 else 4.8
                 self._abrir(janela, eventos)
             return
         if self.estado == "busca":
@@ -507,9 +534,12 @@ class Encontro:
                 self.destino = corpo.centerx
                 self.alvo_y = corpo.centery
                 self.frente = 1 if self.destino > self.x else -1
-                if self.progresso:
-                    # Depois do primeiro corte cobre também a saída que leva ao
-                    # centro. Ambas as pontas ficam marcadas antes de disparar.
+                self.segundo_fio = None
+                self.fio_origem = self.x, self.y
+                padrao = self.turno % (3 if self.fase == 2 else 2)
+                if padrao == 1:
+                    self.fio_origem = self.destino, min(self.chao-275, self.alvo_y-46)
+                elif self.fase == 2 and padrao == 0:
                     lado = 1 if corpo.centerx < (self.esq+self.dir)/2 else -1
                     lateral = max(self.esq, min(self.dir, corpo.centerx+lado*118))
                     self.segundo_fio = (lateral, min(self.chao-7,corpo.bottom-5))
@@ -519,12 +549,13 @@ class Encontro:
             alvos = [(self.destino,self.alvo_y)]
             if self.segundo_fio is not None:
                 alvos.append(self.segundo_fio)
+            ox, oy = self.fio_origem
             for x, y in alvos:
-                vx, vy = x-self.x, y-self.y
+                vx, vy = x-ox, y-oy
                 n = max(1., hypot(vx, vy))
-                self.fios.append(Fio(self.x, self.y, vx*265/n, vy*265/n))
+                self.fios.append(Fio(ox, oy, vx*265/n, vy*265/n))
             self.turno += 1
-            self._mudar("busca", .98*self.ritmo.recuperacao)
+            self._mudar("busca", (.86 if self.fase == 2 else .98)*self.ritmo.recuperacao)
             eventos.append("teia")
         vivos = []
         marca = self.alvo_fagulha(fagulha)
@@ -546,7 +577,8 @@ class Encontro:
                 # Cada faixa tem uma passagem livre e se desfaz após um contato.
                 topo = self.chao - (57 if self.turno % 2 else 20)
                 self.tramas.append(Trama(pygame.FRect(fio.x-28, topo, 56, 18)))
-            elif self.inicio <= fio.x <= self.inicio+self.largura and self.chao-340 <= fio.y <= self.chao+3:
+            elif (self.inicio <= fio.x <= self.inicio+self.largura
+                  and min(self.chao-340, self.fio_origem[1]) <= fio.y <= self.chao+3):
                 vivos.append(fio)
         self.fios = vivos
         for trama in self.tramas:
@@ -564,7 +596,8 @@ class Encontro:
         from .coruja import atualizar
         atualizar(self, dt, corpo, ruido, eventos, fagulha)
 
-    def update(self, dt, corpo, *, ruido=0., golpe=None, clarao=False, interagir=False, direcao=0, serie=None, bonus_dano=1., dano_corte=2., fagulha=None):
+    def update(self, dt, corpo, *, ruido=0., golpe=None, clarao=False, interagir=False, direcao=0,
+               serie=None, bonus_dano=1., dano_corte=2., corte_carregado=False, fagulha=None):
         """Recebe bordas de comando (golpe, clarão e E); retorna eventos desta atualização."""
         eventos = []
         self.relogio += dt
@@ -594,13 +627,21 @@ class Encontro:
                 self.ultimo_corte=serie
                 self.ultimo_golpe_t=self.relogio
             if not fraco:
-                base = (7.,3.,0.,4.)[self.indice] if pulso_perto else dano_corte*bonus_dano
+                if pulso_perto:
+                    base = (7.,3.,0.,4.)[self.indice]
+                else:
+                    escala = 1. if corte_carregado else self.ritmo.corte_comum
+                    base = dano_corte*bonus_dano*escala
                 dano = base*self.ritmo.dano_comum
                 self.vida=max(0.,self.vida-dano)
                 eventos.append("acerto" if dano else "bloqueio")
                 if self.vida<=0:
                     self._resolver(eventos)
                     return eventos
+        if self.indice < 2 and self.fase == 1:
+            limiar = self.vida_max - ceil(self.vida_max/self.meta)
+            if self.progresso or self.vida <= limiar:
+                self.fase = 2
         # Casco e Coruja possuem tempos reais próprios, inclusive avisos.
         dt *= 1.35 if self.indice==0 else 1.2 if self.indice==1 else 1.
         self.tempo -= dt

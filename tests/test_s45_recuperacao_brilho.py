@@ -44,7 +44,7 @@ def test_brilho_parcial_so_recupera_depois_da_espera_fora_de_combate(app):
     esperar(app, 1)
     assert lume.energia == esperado
     esperar(app, 3)
-    assert lume.energia == pytest.approx(esperado + 2, abs=.1)
+    assert lume.energia == pytest.approx(esperado + 5, abs=.1)
 
     cena = next(i for i, ensaio in enumerate(ENSAIOS) if ensaio.nome == 'Último chamado')
     app.comecar_ensaio(cena)

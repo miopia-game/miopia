@@ -8,6 +8,7 @@ from .ilustracao import AMBAR, alto_contraste, imagem, sprite
 
 def galho(s, r, bioma, variante, *, raiz=False):
     if raiz:
+        arte_margens.base_de_apoio(s, r, bioma)
         s.blit(imagem("galho_enraizado.png", r.w+28, 96), (r.x-23, r.y-31))
     else:
         arte_margens.patamar(s, r, bioma, variante)

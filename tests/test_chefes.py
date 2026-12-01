@@ -27,7 +27,7 @@ class GuardioesTest(unittest.TestCase):
             for _ in range(360):
                 e.update(1/60,corpo,golpe=pygame.Rect(0,0,760,442),serie=1)
             self.assertEqual(e.progresso,0)
-            self.assertEqual(e.vida,98)
+            self.assertAlmostEqual(e.vida,98.4)
             self.assertFalse(e.vencido)
 
     def test_asa_exige_parede_e_ataque_do_alto(self):

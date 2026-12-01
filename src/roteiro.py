@@ -79,7 +79,7 @@ CONTROLES = (
     ("E", "Conversar, operar mecanismos e abrir bolsas de trilha."),
     ("J / L / S+J", "Corte rápido / pesado / golpe descendente. Alterne J, L, J e K, L."),
     ("Ctrl + J / L", "Ataques de luz: mais dano; gastam brilho e depois vida se faltar."),
-    ("K", "Clarão de 520 px por 5,5 s. Custa 22 de brilho; pavio prolonga para 9 s."),
+    ("K", "Clarão de até 520 px por 10,5 s. Custa 22 de brilho. Com pavio, dura 14 s."),
     ("Q   /   F", "Escolher item na bolsa / usar o item escolhido."),
     ("V", "Alterna Espinho e Agulha após a entrega do âmbar a Mimo."),
     ("Tab / M / C", "Mapa e pedidos / mapa / caderno opcional. No mapa, C centraliza."),

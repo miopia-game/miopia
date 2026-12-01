@@ -5,6 +5,7 @@ import pytest
 from src.cartografia import alvo_local
 from src.ensaios import ENSAIOS
 from src.ultimo_chamado import alvo as ninho
+from tests.test_s34_coruja import esperar_brecha
 
 
 @pytest.mark.parametrize('aliados', [0, 3])
@@ -29,6 +30,7 @@ def test_alvo_acompanha_os_tres_sinais_e_prioriza_o_climax(app, aliados):
         for evento in pygame.event.get(): app.evento(evento)
         app.atualizar(1/60)
         assert not e.coro_gota and j.lume.energia >= 32
+        esperar_brecha(app, e)
         pygame.event.post(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_k))
         for evento in pygame.event.get(): app.evento(evento)
         app.atualizar(1/60)

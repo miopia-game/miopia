@@ -117,7 +117,7 @@ class GuardioesS05(unittest.TestCase):
         e=Encontro(3,0,CHAO)
         e.update(.01,corpo(300),ruido=.9)
         ate(e,'aviso',corpo(650))
-        self.assertIn(e.destino,(208,300,392))
+        self.assertEqual(e.destino,300)
         self.assertIsNone(e.ouvido_corpo)
         plano=e.destino,e.alvo_y
         for _ in range(10):e.update(1/120,corpo(650),ruido=.9)
@@ -128,15 +128,15 @@ class GuardioesS05(unittest.TestCase):
         x,y=e._marca();l=corpo(x,CHAO-85)
         area=pygame.FRect(x-30,y-20,60,50)
         e.update(.01,l,golpe=area,serie=7)
-        self.assertEqual(e.vida,98)
+        self.assertAlmostEqual(e.vida,98.4)
         e.update(.01,l,golpe=area,serie=7,clarao=True)
         e.estado='aberto';e.tempo=3
         e.update(.01,l,golpe=area,serie=7)
         self.assertEqual(e.progresso,0)
-        self.assertEqual(e.vida,98)
+        self.assertAlmostEqual(e.vida,98.4)
         e.update(.01,l,golpe=area,serie=8)
         self.assertEqual(e.progresso,1)
-        self.assertEqual(e.vida,48)
+        self.assertAlmostEqual(e.vida,48.4)
 
     def test_retorno_recompoe_fase_geometria_e_ameacas(self):
         from src.ensaios import ENSAIOS, preparar_ensaio

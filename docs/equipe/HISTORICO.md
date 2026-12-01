@@ -1,3 +1,7 @@
+## S47 · Guardiões, apoios e luz de Lume
+
+Revisão do combate sobre a versão integrada por Iago. A Asa ganhou um mergulho em diagonal, a Tecelã lança um fio vertical e o Casco pode mirar o chifre no alto. A Coruja pressiona os apoios e abre uma janela de resposta no Último Chamado. A casca preenche as áreas transparentes dos apoios na altura da colisão. K ilumina por mais 5 s, o raio natural dobra e a recarga parcial fica mais rápida fora de combate. [Aceites e verificação](VALIDACAO.md#s47--guardiões-apoios-e-luz-de-lume)
+
 ## S46 · Integração das revisões do Caio e do Iago
 
 Os pacotes do Caio (S42–S43) e do Iago (S44.1, S44.2, S44.3 e S44.5) serviram de base para integrar aviso de licença, créditos, contorno dos galhos, destaque sonoro e identificação da entrega. A revisão Full HD reaproveita a máscara de clarão indexada já presente no GitHub. [Autoria](AUTORIA.md) · [Verificação](VALIDACAO.md#s46--integração-das-revisões-do-caio-e-do-iago)

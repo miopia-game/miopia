@@ -12,46 +12,63 @@ def iniciar(e):
     e.combo_coruja = 0
     e.penas = []
     e.ouvido_corpo = None
+    e.varredura_cega_alta = False
+    e.origem_garra_y = e.y
 
 
-def _escutado(e):
-    if e.ouvido_corpo is not None:
-        alvo=e.ouvido_corpo
-        e.ouvido_corpo=None
-        e.x_ouvido=None
-        return alvo
-    # Sem ruído novo a guardiã cega varre o outro lado, sem consultar a
-    # posição atual de Lume. A lembrança é consumida em cada novo plano.
-    alvo=pygame.FRect(0,0,24,42)
-    alvo.midbottom=(e.esq if e.x>(e.esq+e.dir)/2 else e.dir),e.chao
-    return alvo
+def _preparar_escuta(e, eventos, continuacao=False):
+    alvo = e.ouvido_corpo
+    e.ouvido_corpo = None
+    e.x_ouvido = None
+    alta = False
+    if alvo is None:
+        # A ronda cega cruza a arena em alturas conhecidas, sem ler Lume.
+        alta = e.varredura_cega_alta
+        e.varredura_cega_alta = not alta
+        alvo = pygame.FRect(0, 0, 24, 42)
+        lado = e.esq if e.x > (e.esq+e.dir)/2 else e.dir
+        alvo.midbottom = lado, e.chao - (120 if alta else 0)
+    preparar(e, alvo, eventos, continuacao, varredura_alta=alta)
 
 
-def preparar(e, corpo, eventos, continuacao=False):
+def preparar(e, corpo, eventos, continuacao=False, *, varredura_alta=False):
     distancia = abs(e.x - corpo.centerx)
     opcoes = ('rasante', 'garra', 'penas')
     pesos = [1.2, 2.3 if distancia < 180 else .5, 1.8 if distancia > 220 else .45]
     for n, nome in enumerate(opcoes):
         if e.memoria_coruja and e.memoria_coruja[-1] == nome:
             pesos[n] *= .16
-    e.tecnica = e.rng_coruja.choices(opcoes, weights=pesos, k=1)[0]
+    e.tecnica = 'rasante' if varredura_alta else e.rng_coruja.choices(opcoes, weights=pesos, k=1)[0]
     e.memoria_coruja = (e.memoria_coruja + [e.tecnica])[-3:]
     if not continuacao:
         e.combo_coruja = int(e.fase == 2)
     e.frente = 1 if corpo.centerx >= e.x else -1
-    e.destino = max(e.esq, min(e.dir, corpo.centerx + (92 * e.frente if e.tecnica == 'garra' else 0)))
+    e.destino = max(e.esq, min(e.dir, corpo.centerx))
     if e.tecnica == 'penas':
         e.alvo_y = corpo.centery
     else:
         piso = e.chao
         apoio = next((a for a in e.apoios() if a.left <= corpo.centerx < a.right
                       and abs(corpo.bottom - a.top) < 4), None)
-        if apoio is not None:
-            piso = apoio.top
-        e.alvo_y = piso - (18 if e.tecnica == 'garra' else 31 if e.turno % 2 else 12)
+        if apoio is None and corpo.bottom < e.chao - 38:
+            e.alvo_y = corpo.centery
+        else:
+            if apoio is not None:
+                piso = apoio.top
+            e.alvo_y = piso - (18 if e.tecnica == 'garra' else 31 if e.turno % 2 else 12)
+    if e.tecnica == 'garra':
+        e.origem_garra_y = e.alvo_y - 75
     e.impacta = e.atingiu = False
     e._mudar('aviso', .66 if e.fase == 1 else .53)
     eventos.append('aviso')
+
+
+def vetores_penas(e):
+    dx, dy = e.destino - e.x, e.alvo_y - e.y
+    norma = max(1., hypot(dx, dy))
+    vx, vy = dx / norma * 315, dy / norma * 315
+    desvios = (-.16, 0.) if e.fase == 1 else (-.16, 0., .16)
+    return [(vx - vy*desvio, vy + vx*desvio) for desvio in desvios]
 
 
 def atualizar(e, dt, corpo, ruido, eventos, fagulha=None):
@@ -106,7 +123,7 @@ def atualizar(e, dt, corpo, ruido, eventos, fagulha=None):
                 e.tecnica = 'sino'
                 e._aviso_investida(e.dir, e.chao - 32, .82, True, eventos)
             else:
-                preparar(e, _escutado(e), eventos)
+                _preparar_escuta(e, eventos)
     elif e.estado == 'contorna':
         e.x = aproximar(e.x, e.esq, dt * 380)
         e.frente, e.y = -1, e.chao - 145
@@ -114,17 +131,14 @@ def atualizar(e, dt, corpo, ruido, eventos, fagulha=None):
             e._mudar('busca', .12)
     elif e.estado == 'aviso':
         if e.tecnica != 'penas':
-            e.y = aproximar(e.y, e.alvo_y, dt * 230)
+            altura = e.origem_garra_y if e.tecnica == 'garra' else e.alvo_y
+            e.y = aproximar(e.y, altura, dt * 300)
         if e.tempo <= 0:
             if e.tecnica == 'penas':
-                dx, dy = e.destino - e.x, e.alvo_y - e.y
-                tamanho = max(1., hypot(dx, dy))
-                vx, vy = dx / tamanho * 315, dy / tamanho * 315
-                # Ambas as linhas foram mostradas durante todo o aviso.
-                for deslocamento in (-.16, .16):
-                    e.penas.append(Fio(e.x, e.y, vx - vy * deslocamento, vy + vx * deslocamento))
+                e.penas.extend(Fio(e.x, e.y, vx, vy) for vx, vy in vetores_penas(e))
                 e._mudar('recolhe_coruja', .4)
             else:
+                e.y = altura
                 e._mudar('investida', 2.1)
     elif e.estado == 'investida':
         if e.tecnica == 'sino':
@@ -146,6 +160,6 @@ def atualizar(e, dt, corpo, ruido, eventos, fagulha=None):
         if e.tempo <= 0:
             if e.combo_coruja and not e.sino_soou:
                 e.combo_coruja -= 1
-                preparar(e, _escutado(e), eventos, continuacao=True)
+                _preparar_escuta(e, eventos, continuacao=True)
             else:
                 e._mudar('busca', .22)

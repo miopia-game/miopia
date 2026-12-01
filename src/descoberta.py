@@ -10,10 +10,10 @@ def conhecida(j,x,y):
     return chave(j,x,y) in j.explorado
 
 def revelar(j):
-    # Só registra o entorno efetivamente percorrido. Um clarão não desenha
-    # automaticamente a planta de salas que ainda não foram visitadas.
+    # A iluminação mais ampla de Lume ajuda durante a travessia. O registro
+    # no mapa usa o alcance de exploração para preservar pistas de proximidade.
     from .visao import fontes,ponto_visivel
-    luzes=fontes(j)
+    luzes=fontes(j, mapa=True)
     assinatura=(j.em_vertical,j.etapa,j.volta,int(j.camera/24),int(j.camera_y/24),tuple((round(x/12),round(y/12),int(r/24)) for x,y,r in luzes),
                 frozenset(j.flags),frozenset(j.cartografia),frozenset(j.tochas))
     if getattr(j,"_ultima_descoberta",None)!=assinatura:
@@ -40,6 +40,6 @@ def revelar(j):
     fila=getattr(j,"_descoberta_fila",deque())
     for _ in range(min(24,len(fila))):
         px,py=fila.popleft()
-        if any(ponto_visivel(j,(px+dx,py+dy))
+        if any(ponto_visivel(j,(px+dx,py+dy),luzes=luzes)
                for dx,dy in ((12,12),(2,2),(22,22))):
             j.explorado.add(chave(j,px,py))

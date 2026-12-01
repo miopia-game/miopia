@@ -1,10 +1,14 @@
+## S47 · Guardiões, apoios e luz de Lume
+
+Os guardiões têm trajetórias marcadas e novas respostas a quem se mantém no ar ou nos apoios. O Último Chamado pede que Lume desvie primeiro e responda com K na brecha do ninho. Os cortes comuns causam 20% menos dano no fácil, 35% menos no normal e 40% menos no difícil. A borda desenhada dos apoios cobre a linha em que Lume pousa. [Verificação](VALIDACAO.md#s47--guardiões-apoios-e-luz-de-lume)
+
 ## S46 · Integração das revisões do Caio e do Iago
 
 No Bosque, a casca acompanha as pontas úteis dos galhos onde a pintura é transparente. A trilha e as camadas da mata baixam no começo dos avisos espaciais de ataque. A entrega inclui o registro de contribuições e a licença do pygame-ce indicada no inventário do runtime. [Autoria](AUTORIA.md) · [Verificação](VALIDACAO.md#s46--integração-das-revisões-do-caio-e-do-iago)
 
 ## S45 · Recuperação de brilho
 
-Ao esgotar o brilho, Lume perde o halo portátil e o HUD mostra a recarga em vermelho. A barra leva 20 segundos para encher sozinha, inclusive em combate. Com algum brilho restante, a barra normal recupera 2 pontos por segundo após 3 segundos sem combate ou gasto. Orvalho, bálsamo e ganhos em combate adiantam a barra vermelha. As reservas obrigatórias do ralo e do Último Chamado completam a barra para liberar o próximo clarão. [Regras e verificação](VALIDACAO.md#s45--recuperação-de-brilho)
+Ao esgotar o brilho, Lume perde o halo portátil e o HUD mostra a recarga em vermelho. A barra leva 20 segundos para encher sozinha, inclusive em combate. Desde S47, a barra normal recupera 5 pontos por segundo após 3 segundos sem combate ou gasto. Orvalho, bálsamo e ganhos em combate adiantam a barra vermelha. As reservas obrigatórias do ralo e do Último Chamado completam a barra para liberar o próximo clarão. O halo natural chega a 256 pixels lógicos com a barra cheia. A área acesa pelo clarão dura 10,5 s, ou 14 s com Pavio. O mapa registra o entorno percorrido com alcance próprio e conserva as pistas por proximidade. [Regras e verificação](VALIDACAO.md#s47--guardiões-apoios-e-luz-de-lume)
 
 ## SPR-07 · Gestos dos moradores
 

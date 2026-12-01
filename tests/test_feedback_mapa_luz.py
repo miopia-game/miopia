@@ -8,6 +8,7 @@ os.environ.setdefault("SDL_AUDIODRIVER","dummy")
 import pygame
 
 from src.cartografia import mapa_local, minimapa, rastro_objetivo
+from src.ilustracao import fonte, tinta
 from src.paisagem import Paisagem
 from src.travessia import Jornada
 from src.visao import Vestigio
@@ -20,6 +21,8 @@ def luminosidade(s,rect):
 class MapaELuzTest(unittest.TestCase):
     def setUp(self):
         pygame.init()
+        fonte.cache_clear()
+        tinta.cache_clear()
         pygame.display.set_mode((960,540))
         self.s=pygame.Surface((960,540))
         self.p=Paisagem()

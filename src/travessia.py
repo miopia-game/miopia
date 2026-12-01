@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import math
 import pygame
 from .passagem_lume import Passagem
-from .visao import DURACAO, Vestigio
+from .visao import DURACAO, DURACAO_COM_PAVIO, Vestigio
 from .combate import Arma, Inimigo
 from .taticas import Habitante
 from .travessia_fagulha import CORTE_PRATICADO, ORIGEM_MORCEGO, ImpactoDoCorte, MorcegoDoGalho, avisar_pouso, lancar, reagir
@@ -41,7 +41,7 @@ def aproximar(valor, alvo, passo):
 class Lume:
     ALTURA = 42
     BAIXO = 20
-    BRILHO_POR_SEGUNDO = 2.
+    BRILHO_POR_SEGUNDO = 5.
     RECUPERACAO_POR_SEGUNDO = 5.
     ESPERA_BRILHO = 3.
     # Compatibilidade com ferramentas que inspecionam esta reserva. A asa agora
@@ -273,6 +273,8 @@ class Lume:
 
     def gastar_brilho(self,custo):
         if self.vida<=0:return False
+        if custo == 0:
+            return True
         vida = self.custo_em_vida(custo)
         brilho=min(self.energia,custo)
         self.energia=max(0.,self.energia-brilho)
@@ -547,8 +549,13 @@ class Jornada:
 
     @property
     def raio(self):
+        return self.alcance_portatil()
+
+    def alcance_portatil(self, *, mapa=False):
         if self.lume.energia<=0:return 0.
-        portatil = 90 + .38 * max(0., min(100., self.lume.energia))
+        portatil = 90 + .38 * min(100., self.lume.energia)
+        if not mapa:
+            portatil *= 2.
         if self.bolsa.luz_ate > self.tempo:
             portatil += 65
         if self.bolsa.estoque['lente']:portatil+=18
@@ -1125,7 +1132,8 @@ class Jornada:
             for e in self.inimigos:
                 if e.ativo and math.dist(e.rect.center,self.lume.rect.center)<=520 and not claro(self,e.rect.center):
                     e.cego=.8 if e.tipo!='carabideo' else .4
-            self.vestigios.append(Vestigio(*self.lume.rect.center, self.tempo, 9. if self.bolsa.luz_ate>self.tempo else DURACAO))
+            duracao = DURACAO_COM_PAVIO if self.bolsa.luz_ate > self.tempo else DURACAO
+            self.vestigios.append(Vestigio(*self.lume.rect.center, self.tempo, duracao))
             self.eventos.append("pulso")
             if not self.em_vertical:
                 narrativa.responder_chamado(self)
@@ -1163,8 +1171,8 @@ class Jornada:
             self.impactos_corte.pop(0)
         avisar_pouso(self,antes)
         desvios_fagulha.revelar(self)
-        while self.vestigios and self.tempo - self.vestigios[0].inicio >= self.vestigios[0].duracao:
-            self.vestigios.pop(0)
+        if self.vestigios:
+            self.vestigios[:] = [v for v in self.vestigios if self.tempo - v.inicio < v.duracao]
         self.aviso_t = max(0., self.aviso_t - dt)
         if self.aviso_t <= 0: self.aviso = ""
         self.aplicar_reliquias()
@@ -1254,6 +1262,7 @@ class Jornada:
                                        interagir=cmd.interagir, direcao=cmd.mover,
                                        serie=l.arma.serie,bonus_dano=l.bonus_dano,
                                        dano_corte=2*l.arma.perfil.dano if l.arma.perfil else 2.,
+                                       corte_carregado=l.arma.luminoso,
                                        fagulha=fagulha)
             self.eventos.extend(e for e in eventos if e != "dano_jogador")
             if self.boss.vida<vida_chefe and golpe and self.boss.ultimo_corte==l.arma.serie:

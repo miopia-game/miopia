@@ -96,8 +96,10 @@ class Audio:
         canal.set_volume(volume)
         canal.play(som)
         if aviso_de_chefe or nome in ("aviso","sino","dano"): self.silencio=.47
+        if aviso_de_chefe:
+            self.aviso_local = .16
 
-    def tocar_local(self, nome, fonte_x, ouvinte_x):
+    def tocar_local(self, nome, fonte_x, ouvinte_x, *, aviso_de_chefe=False):
         if not self.disponivel or self.mudo:
             return False
         som = self.fx.get(nome)
@@ -117,7 +119,7 @@ class Audio:
         livre.play(som)
         if not presenca and nome != "pouso_fagulha":
             self.silencio = max(self.silencio, .38)
-            if nome.startswith("aviso_"):
+            if aviso_de_chefe or nome.startswith("aviso_"):
                 self.aviso_local = .16
         return True
 

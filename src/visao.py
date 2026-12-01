@@ -2,7 +2,8 @@
 from dataclasses import dataclass
 import math
 
-DURACAO = 5.5
+DURACAO = 10.5
+DURACAO_COM_PAVIO = 14.
 ALCANCE = 520
 
 @dataclass(frozen=True)
@@ -24,11 +25,12 @@ class Vestigio:
         return round(ALCANCE * (1. - u*u*(3.-2.*u)))
 
 
-def fontes(j, *, vestigios=True):
+def fontes(j, *, vestigios=True, mapa=False):
     from .aula_sino import luzes as luz_do_sino
     from .resgates import fontes as fontes_vivas
     from .luzes_mundo import fontes as globos
-    luzes=[(*j.lume.rect.center,j.raio)]
+    portatil = j.alcance_portatil(mapa=True) if mapa else j.raio
+    luzes=[(*j.lume.rect.center,portatil)]
     if j.fagulha_ativa:
         f = j.fagulha_ativa
         luzes.append((*f.posicao(j.tempo),f.raio(j.tempo)))
@@ -50,11 +52,15 @@ def fontes(j, *, vestigios=True):
     return luzes
 
 
-def ponto_visivel(j,ponto,margem=0,terrenos=None):
+def ponto_visivel(j,ponto,margem=0,terrenos=None,*,luzes=None):
     """Luz atravessa o terreno; alcance e duração continuam limitando a visão.
 
     `terrenos` é aceito para compatibilidade com chamadas anteriores. Colisão
     física e percepção dos ataques são sistemas separados da iluminação.
     """
     from .luzes_mundo import zonas
-    return any(z.collidepoint(ponto) for z in zonas(j)) or any(math.dist(ponto,(x,y))<=raio+margem and raio>0 for x,y,raio in fontes(j))
+    if any(z.collidepoint(ponto) for z in zonas(j)):
+        return True
+    if luzes is None:
+        luzes = fontes(j)
+    return any(raio > 0 and math.dist(ponto, (x,y)) <= raio + margem for x,y,raio in luzes)

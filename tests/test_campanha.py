@@ -42,10 +42,19 @@ def resolver_arena(a):
         if e and e.vencido:
             return
         if e and e.estado.startswith('coro_'):
-            from src.ultimo_chamado import alvo as alvo_final
+            from src.ultimo_chamado import MEIA_FAIXA, alvo as alvo_final, pode_responder
             alvo,_=alvo_final(e)
             perto=abs(l.rect.centerx-alvo)<65
-            cmd={'interagir':perto and e.coro_gota,'clarao':perto and l.pulso_cd<=0}
+            cmd={'interagir':perto and e.coro_gota,
+                 'clarao':perto and pode_responder(e) and l.pulso_cd<=0}
+            if e.coro_faixas and e.estado in ('coro_aviso', 'coro_queda'):
+                margem = MEIA_FAIXA + l.rect.width/2 + 14
+                candidatos = [l.rect.centerx, *(x + lado*margem
+                              for x in e.coro_faixas for lado in (-1, 1))]
+                livres = [x for x in candidatos if e.inicio+18 < x < e.inicio+e.largura-18
+                          and all(abs(x-f) >= margem-1 for f in e.coro_faixas)]
+                if livres:
+                    alvo = min(livres, key=lambda x: abs(x-l.rect.centerx))
             if e.estado=='coro_investida' and abs(e.x-l.rect.centerx)<150:
                 cmd['salto']=l.chao
         elif e and e.estado == "aberto":
