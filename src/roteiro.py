@@ -1,36 +1,37 @@
 PROLOGO = (
     ("Os turnos da figueira",
-     "Quando o sino tocava, Tila virava os casulos, Bento levava orvalho e Aru regava as sementes. Nas últimas noites, o sino ainda tocava. Só um dos quatro canais trazia água.", 3),
+     "Quando o sino tocava, Tila cuidava dos casulos, Bento levava orvalho e Aru regava as sementes. Uma noite, três dos quatro canais pararam de correr, mas o sino continuou a tocar.", 3),
     ("A noite do raio",
-     "O raio abriu o tronco e o Breu se fechou em torno das lanternas mais fortes. A luz de Lume mal alcançava as próprias asas. Ele seguiu pelo chão até encontrar Mimo e o berçário vazio.", 0),
-    ("O último turno",
-     "Tila, Bento e Aru ainda não tinham voltado. Mimo reconheceu a marca de Tila na grade, os frascos de Bento no Córrego e uma folha de Aru na oficina. “Se ouvir alguém, responda. Eu guardo lugar aqui.”", 0),
+     "O raio fundiu a passagem da colônia à raiz. O Breu tomou a figueira e os vaga-lumes ficaram presos do outro lado. A luz pequena de Lume passou despercebida.", 0),
+    ("A lanterna de Lume",
+     "Mimo amparou Lume no berçário vazio. “O brilho que você lança volta com o tempo. A lanterna no seu abdômen faz esse brilho. Ela também sustenta a sua vida.”", 0),
     ("Água para a volta",
-     "Cada raiz precisa de três gotas para reabrir sua trilha. A primeira roda fica nos galhos acima de Nira. Lume partiu com uma pergunta: por que o berçário já estava vazio quando o raio caiu?", 0),
+     "Três gotas acordam cada raiz. Comece pela roda acima de Nira. Se ouvir Tila, Bento ou Aru, responda. “Eu guardo lugar aqui”, disse Mimo. Por que o berçário já estava vazio antes do raio?", 0),
 )
 ENTRADAS = (
-    "As cascas dos casulos foram abertas por dentro. Quem levou os pequenos conhecia a passagem entre os troncos. Nira ainda guarda o mapa.",
-    "A raiz do Bosque voltou a correr e trouxe Lume até o Córrego. Um dos braços do riacho está seco. Casca ainda guarda a roda que desviou a água.",
-    "Com a ponte e o ralo abertos, a água chegou de novo à borda. Mesmo assim, há taquaras secas. Da outra margem vêm dois lampejos. O nó perto do vão pode dar a resposta.",
-    "A brasa e a vagem levaram Lume à ferida do raio. Sob a figueira há um sino com marcas de garra. Se ele já soava antes da tempestade, alguém ouviu a borda secar.",
+    "Nira guarda o mapa. As marcas nos casulos podem contar quem tirou os pequenos de lá antes do raio e por que as bordas já secavam.",
+    "A água voltou ao Bosque. No Córrego, um dos braços está seco. Casca guarda a roda que mandou a água para o tronco. Fio viu o que aconteceu do outro lado.",
+    "Depois da ponte, a água já alcança as taquaras da borda. Dois lampejos respondem da outra margem. Uma luz pequena também pode indicar o caminho de volta.",
+    "A brasa e a vagem levam à ferida do raio. Sob a figueira, um sino com marcas de garra guarda a história da seca. O eco aponta para três ninhos.",
 )
 EFEITOS_RAIZ = (
     "O orvalho voltou e Véspera firmou a ponte dos casulos.",
     "A água voltou aos dois braços. Na volta, use a ponte acima do ralo.",
     "A borda do Taquaral voltou a receber água. Eco pode cruzar.",
-    "A Coruja ouviu as quatro correntes e reconheceu o chamado.",
+    "As quatro correntes chegaram à passagem. Os três clarões de Lume ligaram a lanterna à última raiz.",
 )
 DESCOBERTAS = (
     "As marcas na cunha mostram por onde Véspera retirou os casulos antes do raio.",
-    "O sulco seco e a roda de Casca revelam que a água foi desviada para o tronco.",
+    "Casca desviou a água para o tronco a pedido de Brasa. Fio viu a margem secar do outro lado.",
     "A brasa e a vagem revelaram por onde a borda podia voltar à figueira.",
-    "O sino já vibrava antes do raio. O chamado era para quem ficou sem água.",
+    "O sino já tocava antes do raio. Seu eco aponta o caminho até os três ninhos.",
 )
 
 
 def texto_travessia(j):
     if "raiz" in j.flags:
-        return EFEITOS_RAIZ[j.etapa] + " Lume reconhece o caminho que reabriu."
+        efeito = EFEITOS_RAIZ[j.etapa]
+        return efeito if j.etapa == 3 else efeito + " Lume reconhece o caminho que reabriu."
     return ENTRADAS[j.etapa]
 
 
@@ -50,31 +51,48 @@ def linha_da_viagem(j):
             yield f"Travessia {i+1}", "Por descobrir", "Um caminho que Lume ainda vai conhecer."
 
 
+ESCOLHAS_FINAIS = (
+    ('sacrificio', 'Sacrificar-me pela floresta', 'Entregar a lanterna de Lume?',
+     'Lume morrerá ao entregar a lanterna. A colônia poderá voltar à mata. A escolha encerra a campanha.', 'Entregar a lanterna'),
+    ('sombrio', 'EU DESEJO VIVER', 'Puxar a luz da colônia?',
+     'Lume sobreviverá. Os vaga-lumes presos morrerão, e a mata voltará a secar. A escolha encerra a campanha.', 'Puxar a luz da colônia'),
+)
+FINAIS_TERMINAIS = tuple(escolha[0] for escolha in ESCOLHAS_FINAIS)
+
+
 FINAL = {
     "vitoria": ("O turno da borda",
         "Ao amanhecer, Brasa leva a primeira gota para fora do tronco. Casca abre os dois canais. A Coruja ouve a água chegar onde antes só havia silêncio."),
     "derrota": ("Quando a raiz silencia",
         "A última fagulha de Lume se apaga. O orvalho para de correr e, no abrigo, Mimo deixa uma luz acesa à espera de quem saiu. O último marco guarda o caminho para uma nova tentativa."),
+    'sacrificio': ('Você salvou a floresta',
+        'Lume entregou a lanterna que o mantinha vivo. A colônia atravessou a raiz e levou água e luz de volta às bordas.'),
     "sombrio": ("A floresta sem luz",
-        "Lume fechou a passagem e apagou a colônia. Sem vaga-lumes para guiar a volta e sem orvalho nas bordas, a floresta ficou no breu."),
+        "Lume viveu com a luz que tirou da colônia. Os vaga-lumes presos morreram. Fora do alcance da sua lanterna, o Breu tomou a mata."),
 }
 
 
 def cenas_do_desfecho(jogo, desfecho):
     if desfecho == 'sombrio':
         return (
-            ('A passagem se fecha', 'Lume fecha a passagem e toma o brilho que mantém a colônia viva. Uma a uma, as luzes se apagam. Nenhum vaga-lume sai pela raiz.', 3),
-            ('As bordas secam', 'O orvalho deixa de correr. No Córrego, Casca gira a roda até o fim, mas os canais ficam vazios.', 1),
-            ('A floresta sem luz', 'Mimo espera um sinal que não vem. Ao amanhecer, a figueira está de pé. A vida da mata se recolheu ao breu.', 0),
+            ('Eu desejo viver', 'Lume inverte a corrente. A luz dos vaga-lumes presos começa a correr para o seu abdômen. Pela primeira vez, ele enxerga a gruta inteira.', 3),
+            ('Do outro lado da raiz', 'Os vaga-lumes batem contra a passagem fechada. Um a um, os clarões param. Lume sai vivo. Nenhum dos vaga-lumes presos sobrevive.', 3),
+            ('A água volta para dentro', 'Casca gira a roda. Fio espera no segundo leito, mas a água parou na figueira. Brasa reconhece na margem seca a escolha que fez antes do raio.', 1),
+            ('O chamado sem resposta', 'Eco repete os dois lampejos. De longe, vê uma luz no vão e pensa que há mais alguém voltando. É só Lume, com a lanterna cheia.', 2),
+            ('O lugar que Mimo guardou', 'No berçário, Mimo guardou folhas novas para os que voltassem. Lume chega sozinho. Quando Mimo pergunta pelos outros, Lume baixa a cabeça.', 0),
+            ('A floresta sem luz', 'O sino toca ao cair da noite. Nenhuma luz responde da figueira. A lanterna de Lume continua acesa. Longe dele, a mata seca e o Breu toma as trilhas.', 0),
         )
     from .resgates import mensagem_final
 
-    detalhe = epilogo(jogo) or mensagem_final(jogo)
+    detalhe = epilogo(jogo) or (mensagem_final(jogo) if jogo.sobreviventes else
+                               'Mimo mantém três lugares no abrigo. Os vaga-lumes que saíram da raiz iluminam as trilhas à procura de Tila, Bento e Aru.')
     return (
-        ('A água volta às raízes', 'A Coruja pousa ao lado do sino. Pela primeira vez desde a seca, o orvalho corre da figueira até as bordas da mata.', 3),
-        ('O retorno da colônia', 'Lume abre a passagem. Os vaga-lumes saem pelas raízes e marcam a trilha com luz. No Córrego, Casca vê a água chegar às duas margens.', 1),
-        ('Os caminhos se reencontram', detalhe, 2),
-        ('Você salvou a floresta', 'No Bosque, novos brotos se abrem onde a terra voltou a receber água. A colônia tem um caminho para casa. Parabéns por levar a luz de volta à mata.', 0),
+        ('O último clarão', 'Lume retira do abdômen a lanterna que o mantém vivo e a entrega à raiz. O brilho atravessa a madeira. Lume morre junto ao sino.', 3),
+        ('A passagem se abre', 'Os vaga-lumes veem luz do lado de fora e atravessam a raiz. A Coruja toca o sino. A cada batida, mais luzes descem para a margem.', 3),
+        ('As duas margens', 'Casca gira a roda e deixa a chave com Fio. Desta vez o orvalho corre para os dois lados. Brasa leva a primeira gota ao berçário da borda.', 1),
+        ('Quem ouviu o chamado', detalhe, 2),
+        ('Um lugar junto ao sino', 'Mimo planta uma semente no lugar onde Lume morreu. Na noite em que brotam as primeiras folhas, os vaga-lumes voltam para iluminar a trilha.', 0),
+        ('Você salvou a floresta', 'Os ninhos receberam água, os brotos romperam a terra e a mata voltou a crescer. Toda noite, a colônia percorre o caminho que Lume abriu.', 0),
     )
 
 

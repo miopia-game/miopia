@@ -142,9 +142,14 @@ def _superficie(j):
                              "A raiz precisa de três gotas. Recolha o orvalho indicado no mapa e retorne à raiz, depois da arena.")
         return _alvo(j, "raiz", "Raiz da borda", "Devolva três gotas à raiz", RAIZ, CHAO,
                      "Depois da arena, use E na raiz luminosa para devolver o orvalho e reabrir o caminho da borda.")
+    if j.etapa == 3:
+        if j.concluida:
+            return _alvo(j, "saida", "Passagem da colônia", "Reveja os finais", SAIDA, CHAO,
+                         "Use E na última saída para assistir novamente aos epílogos.")
+        return _alvo(j, "saida", "Passagem da colônia", "Vá até a passagem da colônia", SAIDA, CHAO,
+                     "Use E na saída à direita da última raiz. A Coruja já ouviu o que a passagem pede.")
     return _alvo(j, "saida", "Caminho seguinte", "Siga a trilha reaberta", SAIDA, CHAO,
-                 "Use E na saída à direita da raiz. " +
-                 ("A colônia espera na figueira." if j.etapa == 3 else "A próxima travessia continua por esse caminho."))
+                 "Use E na saída à direita da raiz. A próxima travessia continua por esse caminho.")
 
 
 def _corte(j):

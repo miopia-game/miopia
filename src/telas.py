@@ -9,7 +9,7 @@ from .narrativa import RAIZES
 from .ilustracao import (AMBAR, OSSO, PALIDO, TEAL, ROMANOS, brilho, dica_teclado, imagem, linhas,
                          losango, painel, paragrafo, placa, tamanho_texto, texto)
 from .paisagem import NPC_TAM, arte_npc
-from .roteiro import CONTROLES, FINAL, PROLOGO, epilogo, linha_da_viagem, texto_travessia
+from .roteiro import CONTROLES, ESCOLHAS_FINAIS, FINAL, FINAIS_TERMINAIS, PROLOGO, epilogo, linha_da_viagem, texto_travessia
 
 SEMENTE_ANTERIOR=pygame.Rect(466,321,38,32)
 SEMENTE_SEGUINTE=pygame.Rect(643,321,38,32)
@@ -282,22 +282,22 @@ def escolha_final(a,s):
     if a.jogo.concluida:
         livro(a,s,'Rever os finais','GRUTA DA FIGUEIRA')
         paragrafo(s,'Escolha um epílogo para assistir. Depois dos créditos, você volta a este ponto da floresta com seu progresso salvo.',84,152,750,21,PALIDO)
-        opcoes(a,s,['Rever o final da restauração','Ver o final sombrio'],78,295,470,48)
+        opcoes(a,s,['Ver o sacrifício pela floresta','Ver o final Eu desejo viver'],78,295,470,48)
         texto(s,'Enter  assistir    ·    Esc  voltar à floresta',84,451,14,PALIDO)
         return
-    livro(a,s,'A última raiz','GRUTA DA FIGUEIRA')
-    paragrafo(s,'Na última raiz, a colônia espera por Lume. Deixe os vaga-lumes voltarem à mata ou apague a luz que os mantém vivos.',84,152,750,21,PALIDO)
-    opcoes(a,s,['Libertar a colônia','Apagar a luz da colônia'],78,295,470,48)
-    texto(s,'Enter  escolher    ·    Esc  voltar ao menu',84,451,14,PALIDO)
+    livro(a,s,'O preço da passagem','GRUTA DA FIGUEIRA')
+    paragrafo(s,'A raiz começa a puxar a luz de Lume. Entregar a própria lanterna abre a passagem, mas custa sua vida. Inverter o fluxo mantém Lume vivo à custa dos vaga-lumes presos.',84,152,750,21,PALIDO)
+    opcoes(a,s,[escolha[1] for escolha in ESCOLHAS_FINAIS],78,295,470,48)
+    texto(s,'Enter  escolher    ·    Esc  voltar à floresta',84,451,14,PALIDO)
 
 
 def epilogo_final(a,s):
     titulo, _, bioma = a.cenas_finais[a.quadro]
     sombrio = a.desfecho_exibido == 'sombrio'
     pygame.blit(s,imagem(f'fundo_{bioma}.jpg',960,540),(0,0))
-    sombra = 152 + a.quadro * 32 if sombrio else 56
+    sombra = min(235, 125 + a.quadro * 22) if sombrio else 56
     pygame.blit(s,placa(960,540,sombra),(0,0))
-    luzes = max(0, 5 - a.quadro * 3) if sombrio else 7 + a.quadro * 5
+    luzes = max(0, 5 - a.quadro * 2) if sombrio else (1 if a.quadro == 0 else 6 + a.quadro * 4)
     for i in range(luzes):
         x = 81 + i * 127 % 810 + math.sin(a.relogio * .65 + i) * 17
         y = 97 + i * 73 % 183 + math.cos(a.relogio * .5 + i * 2) * 12
@@ -493,7 +493,7 @@ def fim(a,s):
         texto(s,a.aviso_replay,84,256,16,PALIDO)
         opcoes(a,s,a.fim_nomes(),77,346,470,40)
         return
-    chave = 'sombrio' if j.desfecho == 'sombrio' else j.estado
+    chave = j.desfecho if j.desfecho in FINAIS_TERMINAIS else j.estado
     titulo,msg=FINAL[chave]
     livro(a,s,titulo,"DESFECHO")
     y = paragrafo(s,msg,82,143,770,19)

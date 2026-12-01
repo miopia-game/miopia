@@ -57,3 +57,18 @@ def patamar(s, r, bioma, espelho):
     arte = imagem(f"margens/patamar-{bioma}.png", r.w + 6, altura, espelho)
     base_de_apoio(s, r, bioma)
     pygame.blit(s, arte, (r.x - 3, r.y - round(altura * .12)))
+
+
+@lru_cache(maxsize=8)
+def beiral_solido(bioma, largura, altura):
+    """Pinta o bloco inteiro entre o pouso e a parte de baixo do beiral."""
+    bloco = pygame.Surface((largura, altura))
+    bloco.fill(SUBSOLO[bioma])
+    pintura = original(f"margens/solo-{bioma}.png")
+    largura_arte, altura_arte = pintura.get_size()
+    terco = largura_arte // 3
+    faixa = pintura.subsurface((terco, 0, terco, round(altura_arte * .72)))
+    bloco.blit(pygame.transform.smoothscale(faixa, (largura, altura)), (0, 0))
+    raiz = imagem(f"beiral_{bioma}.png", largura, altura - 13)
+    bloco.blit(raiz, (0, 9))
+    return bloco

@@ -390,6 +390,8 @@ def conversar(j, nome, texto_base):
         from .corrego_historia import fala_da_margem
 
         texto = fala_da_margem(j)
+    if nome == "Coruja" and j.concluida:
+        texto = "A colônia já atravessou. Agora escuto água nos quatro canais. Vou tocar o sino para quem ainda procura o caminho de volta."
     # O recado completo permanece no diário. Quem conhece a travessia também
     # explica a ação atual, inclusive se Lume saltou a ponte sem abri-la.
     de_casa = {"Nira", "Casca", "Fio", "Eco", "Nó"}
@@ -459,7 +461,7 @@ RAIZES = (
     ("Primeira resposta", "Uma gota corre para fora do tronco. Véspera responde do berçário. A mancha escura segue adiante, junto ao córrego."),
     ("A comporta aberta", "A água volta a entrar nos dois braços da bifurcação. Fio deixa uma teia sobre a margem molhada. Um fio de luz alcança as taquaras."),
     ("Um caminho até Eco", "Eco atravessa a faixa de terra que secava ao vento. Lume segue os dois sinais de suas asas até a boca da figueira."),
-    ("As quatro correntes", "A Coruja acompanha os quatro cursos com a cabeça. A sombra continua entre as raízes secas, mas agora há água junto delas."),
+    ("As quatro correntes", "O orvalho alcançou a passagem fundida pelo raio. A raiz repetiu os três clarões de Lume. Do outro lado, a colônia respondeu em coro."),
 )
 
 

@@ -22,7 +22,7 @@ ABRIGO = Corrente(224, 320, 108, 396, 0, -158)
 EXPOSTA = Corrente(320, 512, 245, 396, 138, 0)
 BEIRAL = (108, 213, 105)
 ABA = (382, 226, 108, 22)
-POUSO = (392, 350, 120, 18)
+POUSO = (392, 350, 120)
 ALTURA_ENTRADA = ABA[1] + ABA[3] + 33
 PAVIO = "pavio_beiral"
 

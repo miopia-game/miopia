@@ -12,6 +12,7 @@ from .travessia_fagulha import CORTE_PRATICADO, ORIGEM_MORCEGO, ImpactoDoCorte, 
 from .fases import VIGIA_X, TRANCA_X
 from .fases import (ARENA, CHAO, FIM_ARENA, FALAS, FASES, MEIO, RAIZ, SAIDA,
                     RAMAIS, Objeto, Terreno, terrenos)
+from .roteiro import FINAIS_TERMINAIS
 
 
 from . import narrativa, corte_vertical, subsolo, raizes_bosque, recursos, resgates, vento_taquaral
@@ -213,7 +214,16 @@ class Lume:
                 continue
             if self.ignorar_topo is not None and t.descida and abs(t.rect.top-self.ignorar_topo)<1.2:
                 continue
-            if self.vy >= 0 and old.bottom <= t.rect.top + .5 and t.sob_os_pes(r):
+            if self.vy >= 0 and old.bottom <= t.rect.top + .5:
+                if not t.sob_os_pes(r):
+                    # Ao perder apoio na beirada sólida, libere o corpo pela face próxima.
+                    # Se ele penetrar o topo, a próxima colisão lateral pode levá-lo à face oposta.
+                    if not t.atravessavel:
+                        if r.centerx < t.rect.left:
+                            r.right = t.rect.left
+                        else:
+                            r.left = t.rect.right
+                    continue
                 r.bottom = t.rect.top
                 self.vy = 0.
                 self.chao = True
@@ -490,7 +500,7 @@ class Jornada:
         if type(concluida) is not bool:raise ValueError('Desfecho salvo inválido')
         jogo.concluida=concluida
         desfecho = dados.get('desfecho')
-        permitidos = (None, 'restaurado', 'sombrio') if concluida else (None, 'escolha')
+        permitidos = (None, 'restaurado', *FINAIS_TERMINAIS) if concluida else (None, 'escolha')
         if desfecho not in permitidos or desfecho == 'escolha' and etapa != 3:
             raise ValueError('Desfecho salvo inválido')
         jogo.desfecho = desfecho or ('restaurado' if concluida else None)
@@ -532,7 +542,7 @@ class Jornada:
                 jogo.lume.recuperacao_brilho = recuperacao
         if jogo.desfecho == 'escolha':
             jogo.estado = 'escolha_final'
-        elif jogo.desfecho == 'sombrio':
+        elif jogo.desfecho in FINAIS_TERMINAIS:
             jogo.estado = 'vitoria'
         return jogo
 
@@ -1092,7 +1102,9 @@ class Jornada:
                 self.lume.ganhar_brilho(100.)
                 self.lume.vida = 100.
                 self.eventos.append("raiz")
-                self.notificar("O orvalho corre pelas raízes de fora. O caminho responde.")
+                texto = ("O orvalho chegou à passagem. A raiz reconheceu a luz de Lume." if self.etapa == 3
+                         else "O orvalho corre pelas raízes de fora. O caminho responde.")
+                self.notificar(texto)
                 narrativa.guardar_virada(self, narrativa.RAIZES)
             else:
                 self.notificar("Há insetos cantando no galho molhado.")
@@ -1111,7 +1123,7 @@ class Jornada:
             self.entrar(self.etapa - 1, retorno=True)
 
     def concluir(self, desfecho):
-        if self.estado != 'escolha_final' or self.concluida or desfecho not in ('restaurado', 'sombrio'):
+        if self.estado != 'escolha_final' or self.concluida or desfecho not in FINAIS_TERMINAIS:
             return False
         self.desfecho = desfecho
         self.concluida = True
