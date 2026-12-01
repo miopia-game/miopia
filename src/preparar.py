@@ -38,6 +38,17 @@ def executar(args, verificar=False):
                           stderr=subprocess.DEVNULL if not verificar else None).returncode
 
 
+def preparar_com_trava(preparar):
+    if os.name == "nt":
+        preparar()
+        return
+    import fcntl
+
+    with (RAIZ / ".miopia-preparar.lock").open("a") as trava:
+        fcntl.flock(trava, fcntl.LOCK_EX)
+        preparar()
+
+
 def preparar_ambiente():
     if not python_suportado():
         raise RuntimeError("O ambiente deste Python não é compatível com o jogo.")
@@ -65,13 +76,26 @@ def preparar_ambiente():
         executar(teste_ambiente, verificar=True)
 
 
+def preparar_dependencias_gerenciadas():
+    teste_ambiente = [sys.executable, "-E", __file__, "--ambiente-pronto"]
+    if executar(teste_ambiente) == 0:
+        return
+    uv = RAIZ / ".miopia-runtime" / "uv"
+    executar([uv, "--no-config", "pip", "install", "--python", sys.executable,
+              "--only-binary", ":all:", "--reinstall", "-r", RAIZ / "requirements.txt"], verificar=True)
+    executar(teste_ambiente, verificar=True)
+
+
 def main():
     os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
     if sys.argv[1:] == ["--python-suportado"]:
         return int(not python_suportado())
     if sys.argv[1:] == ["--ambiente-pronto"]:
         return int(not ambiente_pronto())
-    preparar_ambiente()
+    if sys.argv[1:] == ["--preparar-gerenciado"]:
+        preparar_com_trava(preparar_dependencias_gerenciadas)
+        return 0
+    preparar_com_trava(preparar_ambiente)
     if sys.argv[1:] == ["--preparar-ambiente"]:
         return 0
     # O PID da partida substitui o do lançador em Linux; no Windows manter
@@ -87,8 +111,8 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except (OSError, RuntimeError, subprocess.CalledProcessError) as erro:
-        if sys.argv[1:] == ["--preparar-ambiente"]:
-            print(f"Falha ao preparar o ambiente com o Python instalado: {erro}", file=sys.stderr)
+        if sys.argv[1:] in (["--preparar-ambiente"], ["--preparar-gerenciado"]):
+            print(f"Falha ao preparar o ambiente Python: {erro}", file=sys.stderr)
             sys.exit(1)
         msg = ("Não foi possível preparar o ambiente do jogo. Verifique a conexão e o suporte "
                "a venv/pip do seu Python. No Fedora x86_64, o pacote Miopia-Linux abre offline.\n\n" + str(erro))

@@ -63,9 +63,7 @@ preparar_gerenciado() {
     export UV_PYTHON_CACHE_DIR="$runtime/cache/python"
     export UV_CACHE_DIR="$runtime/cache"
     "$runtime/uv" --no-config venv --allow-existing --managed-python --python 3.13 "$runtime/.venv" &&
-        "$runtime/uv" --no-config pip install --python "$python_gerenciado" --only-binary :all: \
-            --reinstall -r "$base/requirements.txt" &&
-        pronto "$python_gerenciado"
+        "$python_gerenciado" -E "$preparador" --preparar-gerenciado
 }
 
 if pronto "$python_local"; then
