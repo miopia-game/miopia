@@ -4,7 +4,7 @@ O [enunciado da A3](https://github.com/elzobrito/usjt/tree/main/usabilidade-web-
 
 ## Instalação em outro computador
 
-1. Extraia uma cópia nova do `A3_Jogo_Miopia.zip`, de preferência na máquina usada na apresentação. Abra o jogo seguindo o [README](../README.md). No Windows, confira primeiro o Python da faixa indicada e use `rodar.bat`.
+1. Extraia uma cópia nova do `A3_Jogo_Miopia.zip`, de preferência na máquina usada na apresentação. Conecte à internet na primeira abertura e abra o atalho indicado no [README](../README.md). No Windows, use `rodar.bat`. Mantenha o Python que a máquina já usa. Depois da preparação, feche o jogo e confira que reabre sem internet.
 2. Abra **Jogar história**, avance pelo prólogo e confira movimento, salto, ataque e clarão. Pressione **Esc** ou **P** para pausar, **R** na pausa para testar o retorno ao marco e **M** para abrir o mapa e o diário.
 3. Use os alto-falantes ou fones da apresentação. Compare trilha, passos, golpes e avisos da Coruja. Teste **F10** e os ajustes de ambiência e efeitos.
 4. Em **Campo de testes**, abra **A Coruja**, desça de um apoio com **S + Espaço** e retome a campanha pelo menu. Na campanha, avance até a última raiz e confira a confirmação da escolha, o efeito sonoro, o epílogo e os créditos.
@@ -17,7 +17,7 @@ Combine quem joga e quem explica a mecânica da luz, o que cada integrante fez, 
 
 | Conferência | Registro |
 | --- | --- |
-| Instalação a partir de um ZIP recém-extraído e abertura pelo atalho | Linux com Python 3.14 e pygame-ce 2.5.8. Teste automatizado com vídeo e áudio virtuais. |
+| Instalação a partir de um ZIP recém-extraído e abertura pelo atalho | No Linux, a abertura automatizada passou com Python 3.14 ou 3.15 e com Python 3.13 isolado quando só havia Python 3.16 no PATH. Também passou sem Python instalado no PATH, após nova tentativa de download e na reabertura offline. |
 | Segundo computador e áudio nos alto-falantes | Pendente de teste pela equipe na máquina da apresentação. |
 | Ensaio ao vivo e acesso dos docentes | Pendente de conferência pela equipe antes da entrega. |
 

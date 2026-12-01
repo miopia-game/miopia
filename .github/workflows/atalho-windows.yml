@@ -1,0 +1,47 @@
+name: Atalho do Windows
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/atalho-windows.yml
+      - rodar.bat
+      - rodar-windows.ps1
+      - requirements.txt
+      - src/preparar.py
+
+permissions:
+  contents: read
+
+jobs:
+  instalar-e-abrir:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    env:
+      SDL_AUDIODRIVER: dummy
+      SDL_VIDEODRIVER: dummy
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Instalar sem Python no PATH e reabrir offline
+        shell: pwsh
+        run: |
+          $pacote = Join-Path $env:RUNNER_TEMP 'Miopia.zip'
+          $pasta = Join-Path $env:RUNNER_TEMP 'Miopia teste de instalação'
+          git archive --format=zip -o $pacote HEAD
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Expand-Archive -LiteralPath $pacote -DestinationPath $pasta
+          $env:MIOPIA_DADOS = Join-Path $env:RUNNER_TEMP 'Miopia perfil de teste'
+          Set-Location -LiteralPath $pasta
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
+          if (Get-Command py,python -ErrorAction SilentlyContinue) {
+            throw 'O teste precisa de um PATH sem Python.'
+          }
+          cmd.exe /d /c 'rodar.bat --smoke'
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & .\.miopia-runtime\.venv\Scripts\python.exe -E -c "import sys; assert sys.version_info[:2] == (3, 13)"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Move-Item -LiteralPath .miopia-runtime\uv.exe -Destination .miopia-runtime\uv-teste-offline.exe
+          $env:UV_OFFLINE = '1'
+          cmd.exe /d /c 'rodar.bat --smoke'
+          exit $LASTEXITCODE

@@ -10,9 +10,8 @@ Lume enxerga bem o galho em que pisa. Para descobrir o que o espera do outro lad
 
 ## Como jogar
 
-1. Instale **Python 3.10 a 3.14**.
-2. [Baixe o jogo em ZIP](https://github.com/miopia-game/miopia/archive/refs/heads/main.zip) e extraia a pasta inteira, ou clone o repositório.
-3. Abra o atalho do seu sistema na pasta extraída.
+1. [Baixe o jogo em ZIP](https://github.com/miopia-game/miopia/archive/refs/heads/main.zip) e extraia a pasta inteira em um local em que você possa gravar arquivos, ou clone o repositório.
+2. Abra o atalho do seu sistema na pasta extraída.
 
 | Sistema | Como abrir |
 | --- | --- |
@@ -20,12 +19,14 @@ Lume enxerga bem o galho em que pisa. Para descobrir o que o espera do outro lad
 | macOS | Abra `Jogar Miopia.command`. No Terminal, você também pode usar `./rodar.sh`. Cada entrada tem uma pasta de save padrão diferente. |
 | Linux | Execute `./rodar.sh` no terminal. |
 
-Na primeira abertura, o atalho prepara o ambiente Python local e instala **Pygame CE 2.5.8** se necessário. Essa instalação pode precisar de internet. Se o ZIP tiver perdido a permissão de execução no macOS ou Linux, abra o terminal na pasta do jogo e rode `chmod +x rodar.sh "Jogar Miopia.command"`.
+O atalho prepara um ambiente exclusivo do jogo com **Pygame CE 2.5.8**. Se houver um Python compatível, ele pode ser reaproveitado. Caso contrário, o atalho baixa **Python 3.13** na pasta `.miopia-runtime/` e o usa só para abrir o jogo. Você pode manter qualquer versão de Python instalada no computador.
+
+A primeira preparação precisa de internet. Depois dela, o atalho abre o jogo offline com o ambiente já pronto. O download automático atende Windows x64, x86 e ARM64, macOS Intel e Apple Silicon e Linux x64 ou ARM64 com glibc. Se o ZIP tiver perdido a permissão de execução no macOS ou Linux, abra o terminal na pasta do jogo e rode `chmod +x rodar.sh "Jogar Miopia.command"`.
 
 <details>
 <summary>Instalar e iniciar manualmente pelo terminal</summary>
 
-Execute os comandos na pasta que contém `requirements.txt`.
+Use Python 3.10 a 3.15 e execute os comandos na pasta que contém `requirements.txt`.
 
 **macOS e Linux**
 
