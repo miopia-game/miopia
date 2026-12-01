@@ -1,3 +1,11 @@
+## S46 · Integração das revisões do Caio e do Iago
+
+Os pacotes do Caio (S42–S43) e do Iago (S44.1, S44.2, S44.3 e S44.5) serviram de base para integrar aviso de licença, créditos, contorno dos galhos, destaque sonoro e identificação da entrega. A revisão Full HD reaproveita a máscara de clarão indexada já presente no GitHub. [Autoria](AUTORIA.md) · [Verificação](VALIDACAO.md#s46--integração-das-revisões-do-caio-e-do-iago)
+
+## S45 · Recuperação de brilho
+
+O brilho agora tem uma recarga de emergência, indicada em vermelho, e uma recarga mais lenta para quem sai de combate com luz restante. O progresso da recarga de emergência é salvo com a campanha. [Regras e verificação](VALIDACAO.md#s45--recuperação-de-brilho)
+
 ## SPR-07 · Gestos dos moradores
 
 As ilustrações estáticas de Mimo, Nira e Véspera deram origem a nove folhas novas. Os gestos passaram a acontecer uma vez por visita ou conversa. Véspera aponta quando mostra o pouso da fagulha. O retrato usa o tempo de leitura e mantém a pose ao voltar à trilha. [Arte original e recortes](../arte/fontes/npcs-quadros)

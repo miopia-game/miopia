@@ -119,11 +119,10 @@ class Bolsa:
             if j.lume.energia >= 99.99 and j.lume.vida>=99.99:
                 j.notificar("Vida e brilho cheios. O bálsamo continua na bolsa.")
                 return None
-            antes = j.lume.energia
             vida_antes=j.lume.vida
-            j.lume.energia = min(100., antes + 35.)
+            ganho_brilho = j.lume.ganhar_brilho(35.)
             j.lume.vida=min(100.,vida_antes+35.)
-            mensagem = f"Bálsamo · +{round(j.lume.vida-vida_antes)} vida / +{round(j.lume.energia - antes)} brilho."
+            mensagem = f"Bálsamo · +{round(j.lume.vida-vida_antes)} vida / +{round(ganho_brilho)} brilho."
             som = "coleta"
         elif item == "pavio":
             if self.luz_ate > j.tempo:

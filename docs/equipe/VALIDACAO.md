@@ -1,3 +1,25 @@
+## S46 · Integração das revisões do Caio e do Iago
+
+Os resultados de S42–S43 e S44.1, S44.2, S44.3 e S44.5 foram comparados com a base `7b693d1` e com o trabalho da S45. A otimização de S42 usa quadrantes simétricos. A textura atual já usa quadrantes indexados de um byte por pixel, portanto segue atendendo à mesma finalidade. O texto LGPL 2.1 veio do patch S43 e foi conferido pelo hash Git do arquivo original.
+
+A melhoria visual de S44.2 usa a geometria existente dos apoios em `src/arte_ilustrada.py`. S44.3 atua em `src/audio.py` por 160 ms no início de cada aviso espacial de ataque. O som da fagulha ao pousar conserva seu comportamento. As formas e a mixagem reutilizam os recursos já creditados. O registro S46 está em `ENTREGA.json`, e a atribuição dos pacotes está em `docs/equipe/AUTORIA.md`.
+
+A verificação automatizada mede a opacidade das pontas dos galhos, o abaixamento e retorno da trilha, a opção de silenciar e a exceção do pouso da fagulha. A regressão, em blocos e reexecução focal, registrou 554 testes e 176 subtestes aprovados, com 3 testes ignorados. A reexecução aprovou os dois testes de mapa que encontraram fontes invalidadas pela ordem dos blocos e o teste que compara a pintura nativa abaixo da nova faixa de casca. A abertura do jogo passou com render de 1920 × 1080. A captura do Bosque confirma a faixa na altura dos apoios. Thierry ainda pode conferir a leitura dos galhos em movimento e a mixagem com áudio real. [Testes de pintura](../../tests/test_pinturas_biomas.py) · [Testes de áudio](../../tests/test_feedback_audio.py)
+
+## S45 · Recuperação de brilho
+
+Com brilho zerado, o halo portátil fica apagado enquanto a barra vermelha avança 5 pontos por segundo. Aos 100 pontos, a barra normal e o halo voltam juntos. O clarão e a fagulha lançada mantêm suas durações. Os ganhos de orvalho, bálsamo, acerto e abate adiantam a recarga. As reservas obrigatórias do ralo e do Último Chamado completam a barra para permitir o clarão do roteiro.
+
+Com brilho restante, a barra normal recupera 2 pontos por segundo após 3 segundos sem combate ou gasto de brilho. A campanha grava a recarga vermelha. Saves anteriores com brilho zero começam com a barra vazia. A volta voluntária preserva o progresso, e o retorno após a morte repõe o brilho como antes. Replays estritos gravados sob as regras anteriores têm outra assinatura.
+
+Os testes da S45 entram em História pela App e enviam o clarão pelo SDL. Conferem a transição do HUD junto com o halo, a espera fora de combate, a recarga de emergência contra uma guardiã, o save antigo, o retorno após a morte e o uso de bálsamo. A verificação pela App também reabriu um save legado em SQLite, confirmou que a pausa congela a barra e retornou ao marco pela tela de morte. A abertura e o desenho passaram no comando `python -m src.main --smoke`. Capturas da App em 960 × 540 mostram os estados de 0%, 75% e brilho cheio com texto a 125%, números e alto contraste. Todos os perfis usados na verificação são temporários.
+
+A suíte registrou 550 testes aprovados, 176 subtestes aprovados e 3 ignorados. As duas falhas ainda esperavam as regras anteriores de orvalho e combo. Os dois arquivos foram reexecutados após o ajuste dessas expectativas, com 33 testes aprovados incluindo os dois casos. A rodada focada na S45, no HUD e nos replays passou em 45 testes e 5 subtestes.
+
+Arquivos de jogo em `src/` envolvidos no cartão incluem `travessia.py`, `hud_reservas.py`, `main.py`, `replay_aranha.py`, `travessia_fagulha.py`, `jardim.py`, `narrativa.py`, `corte_vertical.py` e `recursos.py`. O HUD reaproveita a arte do abdômen.
+
+Thierry ainda pode avaliar a duração do breu e a leitura da barra no ritmo normal de jogo. [Testes da S45](../../tests/test_s45_recuperacao_brilho.py) · [Teste do custo da fagulha](../../tests/test_travessia_fagulha.py)
+
 ## SPR-07 · Gestos dos moradores
 
 A gravação usa a App em História com perfil temporário, três pontos de partida preparados no Bosque, movimento pelo teclado e E para abrir as conversas. Cada personagem percorreu os 16 desenhos da rotina, os 16 da aproximação e os 16 da fala. A versão em detalhe aproxima os pixels da própria gravação e amplifica o retrato enquanto o diálogo fica aberto. [Câmera do jogo](../midia/moradores-quadro-a-quadro-1080p60.mp4) · [Câmera aproximada](../midia/moradores-quadro-a-quadro-detalhe-1080p60.mp4)

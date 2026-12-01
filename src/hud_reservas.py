@@ -7,11 +7,13 @@ from . import pygame_hd as pygame
 from .ilustracao import AMBAR, OSSO, PALIDO, alto_contraste, imagem, numeros_hud, sprite, texto
 
 ORVALHO = (160, 218, 204)
+RECARGA = (255, 160, 164)
+VIDA_X, BRILHO_X, ORVALHO_X = 44, 111, 187
 
 
 @lru_cache(maxsize=2)
 def _fundo(contraste):
-    s = pygame.Surface((202, 72), pygame.SRCALPHA)
+    s = pygame.Surface((228, 72), pygame.SRCALPHA)
     for x in range(s.get_width()):
         opacidade = round((235 if contraste else 167)*(1-(x/s.get_width())**3))
         pygame.draw.line(s, (9, 13, 26, opacidade), (x,0), (x,71))
@@ -38,7 +40,11 @@ def _abdomen():
     escuro.fill((122,116,146),special_flags=pygame.BLEND_RGB_MULT)
     luz = aceso.copy()
     luz.fill((144,84,12),special_flags=pygame.BLEND_RGB_ADD)
-    return escuro, luz
+    apagado = luz.copy()
+    apagado.fill((112,34,44),special_flags=pygame.BLEND_RGB_MULT)
+    vermelho = luz.copy()
+    vermelho.fill((255,65,90),special_flags=pygame.BLEND_RGB_MULT)
+    return (escuro, luz), (apagado, vermelho)
 
 
 def desenhar(s, j):
@@ -47,26 +53,37 @@ def desenhar(s, j):
     s.blit(_fundo(contraste),(17,13))
     vida = j.lume.vida
     asa = "hud_asa" if vida > 64 else "hud_asa_ferida" if vida > 30 else "hud_asa_critica"
-    sprite(s,asa,44,50,35,29)
-    escuro, luz = _abdomen()
-    s.blit(escuro,(83,15))
-    cheio = round(28*max(0.,min(100.,j.lume.energia))/100)
+    sprite(s,asa,VIDA_X,50,35,29)
+    normal, recarga = _abdomen()
+    recuperando = j.lume.recuperando_brilho
+    escuro, luz = recarga if recuperando else normal
+    abdomen_x = BRILHO_X - 11
+    s.blit(escuro,(abdomen_x,15))
+    fracao = 28*j.lume.progresso_brilho/100
+    cheio = int(fracao) if recuperando else round(fracao)
     if cheio:
         y = 33-cheio
-        s.blit(luz,(83,15+y),(0,y,22,cheio))
+        s.blit(luz,(abdomen_x,15+y),(0,y,22,cheio))
 
     if j.fagulha_ativa:
         r = j.fagulha_ativa.restante(j.tempo)
-        sprite(s,"hud_fagulha",119,35,12,13)
-        pygame.draw.arc(s,AMBAR,(108,18,22,22),pi/2,pi/2+2*pi*r,2)
+        sprite(s,"hud_fagulha",BRILHO_X+25,35,12,13)
+        pygame.draw.arc(s,AMBAR,(BRILHO_X+14,18,22,22),pi/2,pi/2+2*pi*r,2)
 
-    sprite(s,"hud_folha",157,50,47,30)
+    sprite(s,"hud_folha",ORVALHO_X,50,47,30)
     gotas = min(j.orvalhos,3)
     for i in range(3):
-        s.blit(_gota(i < gotas, contraste),(140+i*12,30))
+        s.blit(_gota(i < gotas, contraste),(ORVALHO_X-17+i*12,30))
     precisao = numeros_hud()
-    for nome, valor, x in (("Vida", round(vida), 44), ("Brilho", round(j.lume.energia), 94),
-                            ("Orvalho", f"{gotas}/3", 157)):
+    for nome, valor, x in (("Vida", round(vida), VIDA_X),
+                          ("Orvalho", f"{gotas}/3", ORVALHO_X)):
         rotulo = f"{nome} {valor}" if precisao else nome
         texto(s,rotulo,x,52,11,OSSO,alinhar="centerx")
+    if recuperando:
+        texto(s,"Recarga",BRILHO_X,52,11,RECARGA,alinhar="centerx")
+        if precisao:
+            texto(s,f"{int(j.lume.progresso_brilho)}%",BRILHO_X,69,10,RECARGA,alinhar="centerx")
+    else:
+        brilho = f"Brilho {round(j.lume.energia)}" if precisao else "Brilho"
+        texto(s,brilho,BRILHO_X,52,11,OSSO,alinhar="centerx")
     texto(s,f"Tentativas {j.lume.vidas}",24,69,10,PALIDO)
