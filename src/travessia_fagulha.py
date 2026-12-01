@@ -129,8 +129,7 @@ def lancar(j):
     if not fagulha:
         j.notificar(aviso,2. if j.fagulha_ativa else 3.)
         return
-    if not j.lume.gastar_brilho(CUSTO):
-        return
+    j.lume.energia -= CUSTO
     j.fagulha = fagulha
     j.eventos.append("fagulha")
 

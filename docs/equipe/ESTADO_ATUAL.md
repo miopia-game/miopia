@@ -1,11 +1,3 @@
-## S46 · Integração das revisões do Caio e do Iago
-
-No Bosque, a casca acompanha as pontas úteis dos galhos onde a pintura é transparente. A trilha e as camadas da mata baixam no começo dos avisos espaciais de ataque. A entrega inclui o registro de contribuições e a licença do pygame-ce indicada no inventário do runtime. [Autoria](AUTORIA.md) · [Verificação](VALIDACAO.md#s46--integração-das-revisões-do-caio-e-do-iago)
-
-## S45 · Recuperação de brilho
-
-Ao esgotar o brilho, Lume perde o halo portátil e o HUD mostra a recarga em vermelho. A barra leva 20 segundos para encher sozinha, inclusive em combate. Com algum brilho restante, a barra normal recupera 2 pontos por segundo após 3 segundos sem combate ou gasto. Orvalho, bálsamo e ganhos em combate adiantam a barra vermelha. As reservas obrigatórias do ralo e do Último Chamado completam a barra para liberar o próximo clarão. [Regras e verificação](VALIDACAO.md#s45--recuperação-de-brilho)
-
 ## SPR-07 · Gestos dos moradores
 
 Mimo, Nira e Véspera têm três sequências de 16 desenhos cada. Quando Lume chega, o morador termina seu gesto e fica em repouso. Entrar no alcance do cumprimento ou iniciar uma conversa provoca outra reação. A pose da fala continua na trilha quando o jogador fecha o diálogo. Mimo mostra o frasco ao entregar bálsamo. Na vigília, Véspera aponta o pouso durante a demonstração da fagulha. [Playtest em 1080p60](../midia/moradores-quadro-a-quadro-1080p60.mp4) · [Gestos em detalhe](../midia/moradores-quadro-a-quadro-detalhe-1080p60.mp4)

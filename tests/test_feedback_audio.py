@@ -49,24 +49,3 @@ class MixagemDaMata(unittest.TestCase):
         a.tocar("passo")
         self.assertIs(pygame.mixer.Channel(16).get_sound(), a.fx["passo_folha"])
         self.assertEqual(a.silencio, 0)
-
-    def test_inicio_do_aviso_local_tem_reducao_rapida(self):
-        a = self.audio
-        self.assertTrue(a.tocar_local("pouso_fagulha", 175, 0))
-        self.assertEqual(a.silencio, 0)
-        self.assertTrue(a.tocar_local("aviso_morcego_1", 175, 0))
-        a.atualizar(1/60)
-        self.assertLess(a.fundo, .72)
-        for _ in range(8):
-            a.atualizar(1/60)
-        self.assertLess(a.fundo, .55)
-        a.atualizar(.25)
-        self.assertGreater(a.fundo, .60)
-        a.atualizar(3.)
-        self.assertGreater(a.fundo, .98)
-
-        a.mudo = True
-        a.aplicar_volumes()
-        self.assertFalse(a.tocar_local("aviso_morcego_1", 175, 0))
-        self.assertEqual(pygame.mixer.music.get_volume(), 0)
-        self.assertFalse(pygame.mixer.Channel(12).get_busy())
