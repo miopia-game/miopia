@@ -338,6 +338,7 @@ class App:
             if self.ensaio is None:
                 self.registrar_resultado()
             self.iniciar_epilogo()
+            self.som('derrota' if desfecho == 'sombrio' else 'vitoria')
 
     def musica_do_desfecho(self, desfecho):
         self.musica('derrota' if desfecho == 'sombrio' else 'vitoria')
