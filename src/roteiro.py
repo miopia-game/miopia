@@ -18,13 +18,13 @@ EFEITOS_RAIZ = (
     "O orvalho voltou e Véspera firmou a ponte dos casulos.",
     "A água voltou aos dois braços. Na volta, use a ponte acima do ralo.",
     "A borda do Taquaral voltou a receber água. Eco pode cruzar.",
-    "As quatro correntes chegam à passagem. A última raiz reconheceu a lanterna de Lume.",
+    "As quatro correntes chegaram à passagem. Os três clarões de Lume ligaram a lanterna à última raiz.",
 )
 DESCOBERTAS = (
     "As marcas na cunha mostram por onde Véspera retirou os casulos antes do raio.",
     "Casca desviou a água para o tronco a pedido de Brasa. Fio viu a margem secar do outro lado.",
     "A brasa e a vagem revelaram por onde a borda podia voltar à figueira.",
-    "O sino já vibrava antes do raio. As respostas de Lume nos três ninhos ligaram sua lanterna à última raiz.",
+    "O sino já tocava antes do raio. Seu eco aponta o caminho até os três ninhos.",
 )
 
 
@@ -53,9 +53,9 @@ def linha_da_viagem(j):
 
 ESCOLHAS_FINAIS = (
     ('sacrificio', 'Sacrificar-me pela floresta', 'Entregar a lanterna de Lume?',
-     'Lume morrerá ao entregar a própria lanterna. A passagem vai se abrir e os vaga-lumes poderão voltar à mata.', 'Entregar a lanterna'),
+     'Lume morrerá ao entregar a lanterna. A colônia poderá voltar à mata. A escolha encerra a campanha.', 'Entregar a lanterna'),
     ('sombrio', 'EU DESEJO VIVER', 'Puxar a luz da colônia?',
-     'Lume vai sobreviver. Os vaga-lumes presos vão morrer, a passagem ficará fechada e a floresta voltará a secar.', 'Puxar a luz da colônia'),
+     'Lume sobreviverá. Os vaga-lumes presos morrerão, e a mata voltará a secar. A escolha encerra a campanha.', 'Puxar a luz da colônia'),
 )
 FINAIS_TERMINAIS = tuple(escolha[0] for escolha in ESCOLHAS_FINAIS)
 

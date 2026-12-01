@@ -390,6 +390,8 @@ def conversar(j, nome, texto_base):
         from .corrego_historia import fala_da_margem
 
         texto = fala_da_margem(j)
+    if nome == "Coruja" and j.concluida:
+        texto = "A colônia já atravessou. Agora escuto água nos quatro canais. Vou tocar o sino para quem ainda procura o caminho de volta."
     # O recado completo permanece no diário. Quem conhece a travessia também
     # explica a ação atual, inclusive se Lume saltou a ponte sem abri-la.
     de_casa = {"Nira", "Casca", "Fio", "Eco", "Nó"}

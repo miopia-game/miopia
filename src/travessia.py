@@ -214,7 +214,16 @@ class Lume:
                 continue
             if self.ignorar_topo is not None and t.descida and abs(t.rect.top-self.ignorar_topo)<1.2:
                 continue
-            if self.vy >= 0 and old.bottom <= t.rect.top + .5 and t.sob_os_pes(r):
+            if self.vy >= 0 and old.bottom <= t.rect.top + .5:
+                if not t.sob_os_pes(r):
+                    # Ao perder apoio na beirada sólida, libere o corpo pela face próxima.
+                    # Se ele penetrar o topo, a próxima colisão lateral pode levá-lo à face oposta.
+                    if not t.atravessavel:
+                        if r.centerx < t.rect.left:
+                            r.right = t.rect.left
+                        else:
+                            r.left = t.rect.right
+                    continue
                 r.bottom = t.rect.top
                 self.vy = 0.
                 self.chao = True
