@@ -6,7 +6,7 @@ Lume enxerga bem o galho em que pisa. Para descobrir o que o espera do outro lad
 
 ![Lume e Véspera no Bosque das Samambaias. Uma fagulha ilumina o poleiro do morcego no próximo galho.](docs/midia/bosque-poleiro.png)
 
-[Jogar](#como-jogar) · [Regras](#regras-da-campanha) · [Controles](#controles) · [Equipe](#equipe-e-divisão-de-tarefas) · [Uso de IA](#uso-de-inteligência-artificial) · [Créditos](#créditos)
+[Jogar](#como-jogar) · [Regras](#regras-da-campanha) · [Controles](#controles) · [Gameplay](#capturas-da-partida) · [Equipe](#equipe-e-divisão-de-tarefas) · [Uso de IA](#uso-de-inteligência-artificial)
 
 ## Como jogar
 
@@ -59,7 +59,7 @@ O jogo usa **Python 3** e [Pygame Community Edition 2.5.8](requirements.txt), a 
 
 ## Regras da campanha
 
-- **Vitória.** Atravesse os quatro biomas. Em cada um, reúna três gotas de orvalho, supere o guardião e interaja com a raiz. Depois de restaurar a quarta raiz, siga pela última saída. Na vitória, você pode continuar explorando ou voltar ao menu.
+- **Desfechos.** Atravesse os quatro biomas. Em cada um, reúna três gotas de orvalho, supere o guardião e interaja com a raiz. Depois de restaurar a quarta raiz, siga pela última saída e decida o destino da colônia. Cada escolha tem epílogo e créditos finais. O final da restauração abre a exploração após a campanha.
 - **Derrota e retorno.** Ao morrer, Lume perde uma tentativa. Quando elas se esgotam, a jornada registra a derrota. Na tela de morte, você pode voltar ao último marco ou ao menu. Durante a partida, a pausa também permite voltar ao marco.
 - **Pontuação.** Coletar orvalho, abrir mecanismos, vencer inimigos e restaurar raízes rende pontos. A tela de vitória mostra pontos e tempo. O menu **Recordes** registra o melhor resultado. Na partida, o HUD mostra vida, brilho, orvalho e tentativas.
 
@@ -94,7 +94,7 @@ No painel do mapa, use a roda do mouse ou `+` e `-` para ajustar o zoom. Arraste
 
 - **Controles** permite remapear as teclas ou restaurar os padrões.
 - **Acessibilidade** oferece tamanho de texto de 100%, 115% ou 125%, alto contraste, clarões suaves e valores numéricos no HUD.
-- **Áudio e visibilidade** têm ajustes de ambiência, efeitos, silenciamento e brilho da mata.
+- **Áudio e visibilidade** têm controles separados de ambiência e efeitos, além de brilho da mata. Use `F10` ou a opção **Som** para silenciar. `M` abre o mapa e o diário.
 - **Dificuldade** tem os níveis Fácil, Normal e Difícil. Quando alterada no menu de pausa da História, passa a valer no próximo marco.
 
 O jogo, os menus e o mapa são renderizados em **1920 × 1080** e se ajustam à área disponível da tela. Use `F11` para alternar entre janela e tela cheia.
@@ -146,6 +146,16 @@ Os inimigos seguem regras de percepção, movimento e ataque implementadas em Py
 ## Capturas da partida
 
 ![Lume junto ao abrigo do Córrego Fundo. O HUD mostra as barras, o orvalho e as tentativas.](docs/midia/corrego-fundo.jpg)
+
+### Gameplay em movimento
+
+**Bosque das Samambaias.** Lume lança uma fagulha para iluminar o próximo galho e salta na direção do pouso.
+
+![Animação da fagulha mostrando o galho à frente, seguida pelo salto de Lume no Bosque.](docs/midia/gameplay-bosque.gif)
+
+**Gruta da Figueira.** Lume desce de um patamar da arena, usa o clarão e volta a se mover enquanto a Coruja prepara um ataque.
+
+![Animação de Lume descendo de um patamar e se movimentando na arena da Coruja.](docs/midia/gameplay-coruja.gif)
 
 ## Créditos
 

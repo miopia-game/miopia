@@ -97,7 +97,7 @@ def ensaios(a,s):
 
 def ajuda(a,s,rodape='Esc ou Enter   ·   voltar'):
     livro(a,s,"Controles","CADERNO DE CAMPO")
-    texto(s,"Vitória: restaure as quatro raízes e siga pela última saída.",373,61,14,AMBAR,"forte")
+    texto(s,"Restaure as quatro raízes e escolha o destino da colônia.",373,61,14,AMBAR,"forte")
     texto(s,"Derrota: a jornada acaba quando se esgotam as tentativas.",373,81,14,PALIDO)
     texto(s,"Orvalho, mecanismos, inimigos e raízes rendem pontos.",373,101,14,PALIDO)
     for i,(key,acao) in enumerate(CONTROLES):
@@ -172,14 +172,15 @@ def acessibilidade(a,s):
 
 
 def creditos(a,s):
-    livro(a,s,"Créditos","MIOPIA")
+    final = a.estado == 'creditos_finais'
+    livro(a,s,"Créditos finais" if final else "Créditos","MIOPIA")
     texto(s,"Projeto A3  ·  Universidade São Judas Tadeu",84,135,19,AMBAR,"forte")
     paragrafo(s,"Otávio Araújo Aredes Guedes, Caio Vidotte Vrech Sousa, Tiago Ribeiro Gomes, Thierry Henry Rocha da Silva, Victor Bersane Jasaitis e Iago Robert da Silva Andrade.",84,171,785,18)
     texto(s,"Arte e implementação",84,248,19,AMBAR,"forte")
     paragrafo(s,"Reformulação com Codex, ImageGen e pygame-ce. Tipografia Nunito e Liberation Serif, sob a licença SIL Open Font License.",84,279,780,17)
     texto(s,"Paisagem sonora",84,345,19,AMBAR,"forte")
     paragrafo(s,a.credito_audio,84,376,785,16)
-    texto(s,"Esc ou Enter   ·   voltar",84,465,15,PALIDO)
+    texto(s,"Enter ou Esc   ·   continuar" if final else "Esc ou Enter   ·   voltar",84,465,15,PALIDO)
 
 
 def pausa(a,s):
@@ -191,18 +192,21 @@ def morte(a,s):
     j=a.jogo
     pygame.blit(s, placa(960,540,174),(0,0))
     painel(s,(177,102,606,338))
-    texto(s,"Você morreu",480,135,58,OSSO,"titulo","centerx")
     terminal=j.estado=="derrota"
-    if terminal and j.modo=="historia" and a.ensaio is None:
-        detalhe=FINAL["derrota"][1]
+    derrota_historia = terminal and j.modo == 'historia' and a.ensaio is None
+    if derrota_historia:
+        titulo, detalhe = FINAL['derrota']
+        texto(s,'FIM DA TENTATIVA',480,129,13,PALIDO,'forte','centerx')
+        texto(s,titulo,480,151,37,OSSO,'titulo','centerx')
     else:
+        texto(s,"Você morreu",480,135,58,OSSO,"titulo","centerx")
         detalhe=('A habilidade consumiu a última vida de Lume.' if j.motivo_morte=='sacrificio' else
                  'Lume caiu no vão.' if j.motivo_morte=='queda' else 'A vida de Lume se esgotou.')
         if a.ensaio is None:
             detalhe += (" Resta uma fagulha." if j.lume.vidas==1 else
                         f" Restam {j.lume.vidas} fagulhas." if j.lume.vidas else " A última fagulha se apagou.")
-    paragrafo(s,detalhe,212,222,536,18,PALIDO)
-    nome="Voltar ao último marco"
+    paragrafo(s,detalhe,212,212 if derrota_historia else 222,536,17 if derrota_historia else 18,PALIDO)
+    nome="Tentar do último marco" if derrota_historia else "Voltar ao último marco"
     if a.ensaio is not None:
         nome="Repetir o ensaio"
     voltar="Voltar ao campo de testes" if a.ensaio is not None else "Voltar ao menu"
@@ -272,6 +276,32 @@ def cena(a,s):
     texto(s,titulo,62,347,39,OSSO,"titulo")
     paragrafo(s,a.fala_visivel,65,411,810,19)
     texto(s,"Enter  avançar     Esc  pular prólogo",894,504,14,PALIDO,"normal","right")
+
+
+def escolha_final(a,s):
+    livro(a,s,'A última raiz','GRUTA DA FIGUEIRA')
+    paragrafo(s,'Na última raiz, a colônia espera por Lume. Deixe os vaga-lumes voltarem à mata ou apague a luz que os mantém vivos.',84,152,750,21,PALIDO)
+    opcoes(a,s,['Libertar a colônia','Apagar a luz da colônia'],78,295,470,48)
+    texto(s,'Enter  escolher    ·    Esc  voltar ao menu',84,451,14,PALIDO)
+
+
+def epilogo_final(a,s):
+    titulo, _, bioma = a.cenas_finais[a.quadro]
+    sombrio = a.jogo.desfecho == 'sombrio'
+    pygame.blit(s,imagem(f'fundo_{bioma}.jpg',960,540),(0,0))
+    sombra = 152 + a.quadro * 32 if sombrio else 56
+    pygame.blit(s,placa(960,540,sombra),(0,0))
+    luzes = max(0, 5 - a.quadro * 3) if sombrio else 7 + a.quadro * 5
+    for i in range(luzes):
+        x = 81 + i * 127 % 810 + math.sin(a.relogio * .65 + i) * 17
+        y = 97 + i * 73 % 183 + math.cos(a.relogio * .5 + i * 2) * 12
+        brilho(s,(x,y),13)
+        pygame.draw.circle(s,AMBAR,(int(x),int(y)),2)
+    painel(s,(0,302,960,238),False)
+    texto(s,f"EPÍLOGO   {a.quadro + 1}/{len(a.cenas_finais)}",65,323,14,AMBAR,'forte')
+    texto(s,titulo,62,346,39,OSSO,'titulo')
+    paragrafo(s,a.fala_visivel,65,403,820,18,OSSO)
+    texto(s,'Enter  avançar    ·    Esc  ir aos créditos',894,502,14,PALIDO,'normal','right')
 
 
 def paginas_diario(a):
@@ -457,7 +487,7 @@ def fim(a,s):
         texto(s,a.aviso_replay,84,256,16,PALIDO)
         opcoes(a,s,a.fim_nomes(),77,346,470,40)
         return
-    chave=j.estado
+    chave = 'sombrio' if j.desfecho == 'sombrio' else j.estado
     titulo,msg=FINAL[chave]
     livro(a,s,titulo,"DESFECHO")
     y = paragrafo(s,msg,82,143,770,19)
@@ -468,7 +498,7 @@ def fim(a,s):
         desdobramento = epilogo(j)
         if desdobramento:
             y = paragrafo(s,desdobramento,82,y+8,765,15,PALIDO)
-    texto(s,f"{j.restauradas} raízes acesas    ·    {j.pontuacao} pontos    ·    {int(j.tempo//60)} min {int(j.tempo%60):02d} s",83,y+20,17,AMBAR,"forte")
+    texto(s,f"{j.restauradas} raízes restauradas    ·    {j.pontuacao} pontos    ·    {int(j.tempo//60)} min {int(j.tempo%60):02d} s",83,y+20,17,AMBAR,"forte")
     opcoes(a,s,a.fim_nomes(),77,max(342,y+73),400,40)
     if a.resultados_pendentes and a.mem.aviso:
         texto(s,a.mem.aviso,82,465,15,AMBAR)
