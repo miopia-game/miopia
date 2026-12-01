@@ -264,11 +264,19 @@ class CombosS08(unittest.TestCase):
         j=Jornada();l=j.lume;l.energia=0
         ganhos=[]
         for _ in range(12):
-            antes=l.energia;j.acertou_combo();ganhos.append(l.energia-antes)
+            antes=l.progresso_brilho
+            j.acertou_combo()
+            ganhos.append(l.progresso_brilho-antes)
         self.assertGreater(ganhos[-1],ganhos[0]*2)
-        l.combo_acertos=10**8;l.energia=0;j.acertou_combo();self.assertLessEqual(l.energia,2.8)
+        l.combo_acertos=10**8
+        antes=l.progresso_brilho
+        j.acertou_combo()
+        self.assertAlmostEqual(l.progresso_brilho-antes,2.8)
         l.iframes=0;j.ferir();self.assertEqual(l.combo_acertos,0)
-        l.energia=0;j.acertou_combo();self.assertAlmostEqual(l.energia,.35)
+        antes=l.progresso_brilho
+        j.acertou_combo()
+        self.assertAlmostEqual(l.progresso_brilho-antes,.35)
+        self.assertEqual(l.energia,0)
 
 
 class EncontroS08(unittest.TestCase):
