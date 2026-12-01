@@ -17,7 +17,7 @@ from .fases import FASES
 from .visao import ALCANCE
 from .hud_reservas import desenhar as reservas
 from .ilustracao import (carregar_arte, AMBAR, alto_contraste, OSSO, PALIDO, PERIGO, ROMANOS, TEAL, TINTA, brilho, dica_teclado, fonte, imagem,
-                         losango, manivela, original, painel, placa, sprite, tamanho_texto, texto,
+                         linhas, losango, manivela, original, painel, placa, sprite, tamanho_texto, texto,
                          OBJETOS_ATLAS, GALHOS_ATLAS, HUD_MIOPIA)
 
 CORES = ((77,102,86),(81,119,119),(127,116,72),(97,86,106))
@@ -834,27 +834,63 @@ def avisar_custo_clarao(s,j,y):
         texto(s,dica_teclado(f'{prefixo} {valor} de vida'),29,y+2,12,PERIGO,'forte')
 
 
+def painel_bolsa(s, j):
+    from .cartografia import texto_curto
+
+    bolsa = j.bolsa
+    item = bolsa.item
+    qtd = str(bolsa.quantidade)
+    if item.id == 'balsamo':
+        qtd = f'{qtd}/{bolsa.capacidade_balsamo}'
+    elif item.permanente and bolsa.quantidade:
+        qtd = ''
+    y = 112
+    acoes_y = y + 6 + tamanho_texto(13)
+    corpo_y = acoes_y + tamanho_texto(11) + 7
+    passo = fonte(tamanho_texto(12)).get_height() + 1
+    corpo = linhas(dica_teclado(item.descricao), 212, 12)
+    fim = corpo_y + len(corpo) * passo + 5
+    painel(s, (19, y, 234, fim - y), False)
+    icone_item(s, item.id, 37, acoes_y + tamanho_texto(11), 24, 24)
+    largura_nome = 179 - fonte(tamanho_texto(12), 'forte').size(qtd)[0]
+    texto(s, texto_curto(item.nome, largura_nome, 13, 'forte'), 55, y + 4, 13, OSSO, 'forte')
+    texto(s, dica_teclado('Q  trocar   F  usar'), 55, acoes_y, 11, PALIDO)
+    if qtd:
+        texto(s, qtd, 242, y + 4, 12, OSSO, 'forte', 'right')
+    for n, linha in enumerate(corpo):
+        texto(s, linha, 29, corpo_y + n * passo, 12, PALIDO)
+    return fim
+
+
 def hud(s,j):
     if abertura_bosque.em_cena(j) and not j.boss:
         abertura_bosque.hud(s,j)
         if not j.dialogo:
-            avisar_custo_clarao(s,j,109)
+            avisar_custo_clarao(s,j,86)
+            painel_bolsa(s,j)
         return
     from .cartografia import rastro_objetivo, texto_curto
     from .avisos import ocupa_esquerda
-    livre=not ocupa_esquerda(j)
     rastro_objetivo(s,j)
     reservas(s,j)
     duelo=hasattr(j,"sala_id")
     if duelo:
         texto(s,f"Avisos {j.inimigos[0].sequencia}",193,105,12,PALIDO,"normal","right")
-    avisar_custo_clarao(s,j,155)
+    avisar_custo_clarao(s,j,155 if duelo else 86)
+    abaixo = painel_bolsa(s,j) + 5 if not (duelo or j.dialogo) else 174
+    livre = not ocupa_esquerda(j, abaixo_de=abaixo)
     if j.lume.abate_ate>j.tempo and livre:
         hp,br=j.lume.ganho_abate
-        texto(s,f'Abate +{hp:g} vida / +{br:g} brilho',22,175,12,TEAL,'forte')
+        texto(s,f'Abate +{hp:g} vida / +{br:g} brilho',22,abaixo,12,TEAL,'forte')
+        abaixo += tamanho_texto(12) + 4
+    efeitos = j.bolsa.efeitos_ativos(j.tempo)
+    if efeitos and livre and not duelo:
+        texto(s," · ".join(efeitos),22,abaixo,11,AMBAR,'forte')
+        abaixo += tamanho_texto(11) + 4
     if j.lume.combo_acertos and livre:
         mult=min(8.,1.25**min(10,j.lume.combo_acertos//3))
-        texto(s,f'Sequência {j.lume.combo_acertos} · retorno {mult:.2f}×',22,210,11,TEAL,'forte')
+        texto(s,f'Sequência {j.lume.combo_acertos} · retorno {mult:.2f}×',22,abaixo,11,TEAL,'forte')
+        abaixo += tamanho_texto(11) + 4
     painel(s,(682,18,259,64))
     if duelo: local=f"ENSAIO    •    SEMENTE {j.semente}"
     else: local="TRAVESSIA   "+ROMANOS[j.etapa]
@@ -867,27 +903,14 @@ def hud(s,j):
     tam=20 if fonte(tamanho_texto(20),"titulo").size(regiao)[0]<=237 else 18
     texto(s,texto_curto(regiao,237,tam,"titulo"),925,44,tam,OSSO,"titulo","right")
     texto(s,dica_teclado('M · mapa'),925,68,10,PALIDO,'normal','right')
-    if not duelo:
-        item=j.bolsa.item
-        qtd="ferramenta" if item.permanente and j.bolsa.quantidade else str(j.bolsa.quantidade)
-        if item.id=='balsamo':qtd=f'{j.bolsa.quantidade}/{j.bolsa.capacidade_balsamo}'
-        painel(s,(19,122,213,32),False)
-        icone_item(s,item.id,38,151,24,24)
-        reserva=fonte(tamanho_texto(12),"forte").size(qtd)[0]+8
-        texto(s,texto_curto(item.nome,160-reserva,13,"forte"),57,124,13,PALIDO,"forte")
-        texto(s,qtd,220,124,12,OSSO,"forte","right")
-        texto(s,dica_teclado("Q  trocar   F  usar"),57,140,11,PALIDO)
-        efeitos = j.bolsa.efeitos_ativos(j.tempo)
-        if efeitos and livre:
-            texto(s," · ".join(efeitos),22,192,11,AMBAR,"forte")
     if getattr(j, 'ensaio_armas', False) and livre:
         nome = 'Agulha · alcance longo' if j.lume.arma.equipamento=='agulha' else 'Espinho · cortes rápidos'
-        painel(s,(19,214,236,44),False)
-        texto(s,nome,30,219,14,AMBAR,'forte')
-        texto(s,dica_teclado('V trocar arma · E no abrigo recupera reservas'),30,239,10,PALIDO)
+        painel(s,(19,abaixo,236,44),False)
+        texto(s,nome,30,abaixo+5,14,AMBAR,'forte')
+        texto(s,dica_teclado('V trocar arma · E no abrigo recupera reservas'),30,abaixo+25,10,PALIDO)
     elif getattr(j, 'ensaio_troca_arma', False) and livre:
         nome = 'Agulha · alcance longo' if j.lume.arma.equipamento=='agulha' else 'Espinho · corte rápido'
-        texto(s,dica_teclado(f"{nome} · V troca"),22,227,11,PALIDO,"forte")
+        texto(s,dica_teclado(f"{nome} · V troca"),22,abaixo,11,PALIDO,"forte")
 
     if j.boss and not j.boss.vencido:
         chamado = j.boss.estado.startswith('coro_')
@@ -910,4 +933,4 @@ def hud(s,j):
             if segundo_aviso:
                 texto(s,dica_teclado(j.boss.pista_fagulha),459,94,12,AMBAR,'forte','centerx')
     from .avisos import desenhar
-    desenhar(s,j)
+    desenhar(s,j,abaixo_de=abaixo)

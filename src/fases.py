@@ -22,14 +22,22 @@ LARGURA = SAIDA + 50
 class Terreno:
     rect: pygame.Rect
     tipo: str
+    apoio_preciso: bool = False
+    libera_descida: bool = False
 
     @property
     def atravessavel(self):
-        return self.tipo in ("plataforma", "ponte", "apoio", "apoio_fagulha", "arena", "grade")
+        return self.descida or self.tipo in ("ponte", "arena")
 
     @property
     def descida(self):
-        return self.tipo in ("plataforma", "apoio", "apoio_fagulha", "grade")
+        return self.libera_descida or self.tipo in ("plataforma", "apoio", "apoio_fagulha", "grade")
+
+    def sob_os_pes(self, corpo):
+        # Nos apoios finos, a lateral da caixa de colisão não apoia os pés.
+        if self.apoio_preciso:
+            return self.rect.left < corpo.centerx + 4 and corpo.centerx - 4 < self.rect.right
+        return self.rect.left < corpo.right and corpo.left < self.rect.right
 
 
 @dataclass(frozen=True)
@@ -294,7 +302,8 @@ def terrenos(indice, flags):
     fase = FASES[indice]
     out = []
     def add(x, y, w, h, tipo):
-        out.append(Terreno(pygame.Rect(x, y, w, h), tipo))
+        out.append(Terreno(pygame.Rect(x, y, w, h), tipo,
+                           apoio_preciso=indice == 3 and tipo == "plataforma"))
 
     for left, right in fase.pisos:
         add(left, CHAO, right - left, 128, "chao")

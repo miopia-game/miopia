@@ -14,11 +14,11 @@ def linhas_corpo(msg):
     return corpo
 
 
-def caixa(j,altura=126):
+def caixa(j,altura=126,*,abaixo_de=0):
     jogador=j.lume.rect.move(-j.camera,-j.camera_y).inflate(28,28)
     direita=pygame.Rect(676,94,266,altura)
     baixo = 180 if j.lume.custo_em_vida(j.lume.custo_clarao) else 164
-    esquerda=pygame.Rect(18,baixo,266,altura)
+    esquerda=pygame.Rect(18,max(baixo,abaixo_de),266,altura)
     return esquerda if direita.colliderect(jogador) else direita
 
 
@@ -67,14 +67,14 @@ def altura(msg,interacao):
     return 38+len(linhas_corpo(msg))*(tamanho_texto(13)+4)+rodape
 
 
-def ocupa_esquerda(j):
+def ocupa_esquerda(j,*,abaixo_de=0):
     aviso = conteudo(j)
     interacao = '' if usa_interacao_local(j) else j.interacao
     if aviso is None and not interacao:return False
-    return caixa(j,altura(aviso[1] if aviso else '',interacao)).x<100
+    return caixa(j,altura(aviso[1] if aviso else '',interacao),abaixo_de=abaixo_de).x<100
 
 
-def desenhar(s,j):
+def desenhar(s,j,*,abaixo_de=0):
     if j.dialogo:return
     aviso = conteudo(j)
     interacao = j.interacao
@@ -87,7 +87,7 @@ def desenhar(s,j):
     if aviso is None and not interacao:return
     titulo,msg=aviso if aviso else ('Perto de Lume','')
     corpo=linhas_corpo(msg)
-    r=caixa(j,altura(msg,interacao));painel(s,r,False)
+    r=caixa(j,altura(msg,interacao),abaixo_de=abaixo_de);painel(s,r,False)
     texto(s,titulo,r.x+12,r.y+8,14,AMBAR,'forte')
     for n,l in enumerate(corpo):texto(s,l,r.x+12,r.y+32+n*(tamanho_texto(13)+4),13,PALIDO)
     if interacao:

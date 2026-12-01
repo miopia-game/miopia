@@ -9,6 +9,9 @@ MARCA = (2635, 428)
 ENTRADA = (2530, 237)
 FUNDO = 700
 ALTURA = 810
+# A câmera pode acompanhar a queda até o fim da Gruta. A margem deixa
+# o desenho de Lume, que ultrapassa o colisor, sair inteiro da tela.
+LIMITE_QUEDA = ALTURA + 28
 SAIDA = (2985, 442)
 PASSARELA = "passarela_escuta"
 ECO = "eco_antigo"
