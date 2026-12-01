@@ -93,16 +93,7 @@ def terreno(s, t, camera):
     if (t.rect.x, t.rect.y, t.rect.w) == GALHO_DO_MORCEGO:
         tronco = _tronco_poleiro()
         s.blit(tronco, tronco.get_rect(bottomright=(r.right+7, CHAO+2)))
-    tipo, largura, espelho = _modelo_apoio(t)
-    if tipo == "galho":
-        # A casca acompanha o apoio nas pontas transparentes da pintura.
-        x, y, direita = r.x, r.y, r.right - 1
-        pygame.draw.polygon(s, (101, 49, 48), (
-            (x, y), (direita, y), (direita, y + 7), (direita - 4, y + 9),
-            (x + 3*largura//4, y + 11), (r.centerx, y + 10),
-            (x + largura//4, y + 12), (x + 3, y + 9), (x, y + 7),
-        ))
-    arte, dx, dy = _pintura(tipo, largura, espelho)
+    arte, dx, dy = _pintura(*_modelo_apoio(t))
     s.blit(arte, (r.x+dx, r.y+dy))
 
 

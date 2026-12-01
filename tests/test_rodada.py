@@ -27,14 +27,13 @@ class Rodada(unittest.TestCase):
         self.assertGreater(marca.raio(j.tempo),280)
         self.assertGreater(marca.raio(3.5),marca.raio(4.9))
         self.assertGreater(marca.raio(4.9),marca.raio(5.8))
-        # O orvalho no caminho adianta a recuperação antes da recarga passiva.
-        self.assertEqual(j.lume.energia,98)
         for _ in range(340):
             j.update(1/60)
         self.assertGreater(j.tempo,DURACAO)
         self.assertFalse(j.vestigios)
         self.assertFalse(j.visivel(origem))
-        self.assertEqual(j.lume.energia,100)
+        # O orvalho recolhido pelo caminho repõe brilho, que não drena sozinho.
+        self.assertEqual(j.lume.energia,98)
 
     def test_aviso_estereo_indica_lado_e_distancia(self):
         centro=panoramica(0)

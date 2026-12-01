@@ -1,7 +1,6 @@
 {
-  "data": "2026-11-30",
-  "rodada": "S46 · integração das revisões do Caio e do Iago",
-  "versao_anterior": "S45",
+  "data": "2026-11-25",
+  "rodada": "S40 · revisão jogável do Bosque",
   "base_academica": "S40 de 23/11/2026",
   "guia": "docs/equipe/GUIA_DE_CONTINUIDADE.md",
   "previa": "docs/midia/bosque-em-jogo.mp4",
@@ -11,6 +10,5 @@
     "testes": 422,
     "subcasos": 176
   },
-  "revisao_git": "7b693d1e4c8c7cb0f816c3eeb0d106758ebff74b",
-  "creditos": "docs/equipe/AUTORIA.md"
+  "revisao_git": "9b70f323fdba82eae2e2c11b3d6398d38d734a38"
 }

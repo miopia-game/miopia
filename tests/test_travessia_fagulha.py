@@ -1,6 +1,5 @@
 """Travessia de Véspera pelo teclado e preservação das regras de luz."""
 import pygame
-import pytest
 
 from src.licao_vespera import PRATICADO
 from src.travessia_fagulha import CUSTO, CHEGADA, MorcegoDoGalho, prever_marca
@@ -57,15 +56,13 @@ def test_fagulha_nao_consume_vida_e_apaga_sem_debitar_de_novo(app):
     botao(app,pygame.CONTROLLER_BUTTON_RIGHTSHOULDER)
     passo(app)
     assert j.fagulha_ativa and not j.vestigios
-    inicio = j.fagulha_ativa.inicio
     botao(app,pygame.CONTROLLER_BUTTON_RIGHTSHOULDER,False)
     botao(app,pygame.CONTROLLER_BUTTON_LEFTSHOULDER,False)
     tecla(app,pygame.K_g)
     passo(app)
     assert j.lume.energia == 80-CUSTO
     p.esperar(460)
-    assert j.fagulha_ativa is None and j.lume.vida == vida
-    assert j.lume.energia == pytest.approx(80-CUSTO + 2.*(j.tempo-inicio-3.))
+    assert j.fagulha_ativa is None and j.lume.energia == 80-CUSTO
     assert j.raio == 90+.38*j.lume.energia
 
 

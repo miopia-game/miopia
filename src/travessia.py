@@ -41,9 +41,6 @@ def aproximar(valor, alvo, passo):
 class Lume:
     ALTURA = 42
     BAIXO = 20
-    BRILHO_POR_SEGUNDO = 2.
-    RECUPERACAO_POR_SEGUNDO = 5.
-    ESPERA_BRILHO = 3.
     # Compatibilidade com ferramentas que inspecionam esta reserva. A asa agora
     # sustenta a queda enquanto Espaço estiver pressionado, sem cronômetro.
     PLANEIO = 1.
@@ -58,8 +55,6 @@ class Lume:
         self.golpe = self.golpe_cd = self.pulso = self.pulso_cd = 0.
         self.iframes = self.impacto = self.planeio = 0.
         self.energia = 100.
-        self.recuperacao_brilho = 0.
-        self.espera_brilho = self.ESPERA_BRILHO
         self.vida = 100.
         self.custo_clarao = 22.
         self.abate_ate=0.;self.ganho_abate=(0.,0.)
@@ -234,50 +229,12 @@ class Lume:
     def custo_em_vida(self, custo):
         return max(0., custo-self.energia)
 
-    @property
-    def recuperando_brilho(self):
-        return self.energia <= 0
-
-    @property
-    def progresso_brilho(self):
-        return self.recuperacao_brilho if self.recuperando_brilho else self.energia
-
-    def ganhar_brilho(self, quantidade):
-        antes = self.progresso_brilho
-        depois = min(100., antes + quantidade)
-        if self.recuperando_brilho and depois < 100. - 1e-8:
-            self.recuperacao_brilho = depois
-        else:
-            self.energia = depois if depois < 100. - 1e-8 else 100.
-            self.recuperacao_brilho = 0.
-        return self.progresso_brilho - antes
-
-    def garantir_brilho(self, minimo):
-        # Reservas de roteiro permitem usar o clarão imediatamente.
-        quantidade = 100. if self.recuperando_brilho else max(0., minimo - self.energia)
-        self.ganhar_brilho(quantidade)
-
-    def adiar_recarga_passiva(self):
-        self.espera_brilho = self.ESPERA_BRILHO
-
-    def atualizar_brilho(self, dt, combate):
-        if combate:
-            self.adiar_recarga_passiva()
-        if self.recuperando_brilho:
-            self.ganhar_brilho(dt * self.RECUPERACAO_POR_SEGUNDO)
-        elif not combate:
-            tempo_livre = max(0., dt - self.espera_brilho)
-            self.espera_brilho = max(0., self.espera_brilho - dt)
-            if tempo_livre and self.energia < 100.:
-                self.ganhar_brilho(tempo_livre * self.BRILHO_POR_SEGUNDO)
-
     def gastar_brilho(self,custo):
         if self.vida<=0:return False
         vida = self.custo_em_vida(custo)
         brilho=min(self.energia,custo)
         self.energia=max(0.,self.energia-brilho)
         self.vida=max(0.,self.vida-vida)
-        self.adiar_recarga_passiva()
         return True
 
     def atacar(self, cmd):
@@ -428,7 +385,6 @@ class Jornada:
             "pisadas_escuta": sorted(self.pisadas_escuta),
             "etapa": self.etapa, "volta": self.volta, "vidas": self.lume.vidas,
             'energia': max(0.,self.lume.energia), 'retorno_pendente':self.estado in ('caido','derrota'),
-            'recuperacao_brilho':self.lume.recuperacao_brilho,
             'vida':max(0.,self.lume.vida),
             "tempo": self.tempo,
             "pontuacao": self.pontuacao, "diario": list(self.diario),
@@ -515,13 +471,8 @@ class Jornada:
         if type(energia) not in (int,float) or not math.isfinite(energia):raise ValueError('Luz salva inválida')
         vida=dados.get('vida',max(.01,min(100.,energia)))
         if type(vida) not in (int,float) or not math.isfinite(vida):raise ValueError('Vida salva inválida')
-        recuperacao = dados.get('recuperacao_brilho', 0.)
-        if type(recuperacao) not in (int, float) or not 0. <= recuperacao < 100.:
-            raise ValueError('Recuperação de brilho salva inválida')
         if not dados.get('retorno_pendente',False):
             jogo.lume.energia=max(0.,min(100.,energia));jogo.lume.vida=max(0.,min(100.,vida))
-            if jogo.lume.recuperando_brilho:
-                jogo.lume.recuperacao_brilho = recuperacao
         return jogo
 
     @property
@@ -870,8 +821,7 @@ class Jornada:
                     inimigo.repor()
         self.recolocar(self.checkpoint)
         if recuperar:
-            self.lume.ganhar_brilho(100.)
-            self.lume.adiar_recarga_passiva()
+            self.lume.energia = 100.
             self.lume.vida = 100.
         self.lume.abate_ate=0.
         self.lume.combo_acertos=0
@@ -892,7 +842,6 @@ class Jornada:
     def ferir(self, forcar=False):
         if self.lume.iframes > 0 and not forcar:
             return
-        self.lume.adiar_recarga_passiva()
         if not forcar and self.bolsa.absorver():
             self.lume.iframes = 1.0
             self.notificar("O casulo se rompeu e amorteceu o ataque.")
@@ -932,7 +881,6 @@ class Jornada:
             self.boss.ninhada.limpar()
         self.lume.vidas = max(0, self.lume.vidas - 1)
         self.lume.energia = 0.
-        self.lume.recuperacao_brilho = 0.
         self.lume.vida = 0.
         self.motivo_morte = motivo
         self.estado = "caido" if self.lume.vidas else "derrota"
@@ -1067,7 +1015,7 @@ class Jornada:
                 self.flags.add("raiz")
                 self.restauradas += 1
                 self.pontuacao += 180
-                self.lume.ganhar_brilho(100.)
+                self.lume.energia = 100.
                 self.lume.vida = 100.
                 self.eventos.append("raiz")
                 self.notificar("O orvalho corre pelas raízes de fora. O caminho responde.")
@@ -1135,14 +1083,11 @@ class Jornada:
                 return
         dt = min(.1, dt)
         passos = max(1, math.ceil(dt * 120 - 1e-7))
-        subpasso = dt / passos
         retido = Comando(mover=cmd.mover, baixo=cmd.baixo, segurar_salto=cmd.segurar_salto)
         for i in range(passos):
-            self.passo(subpasso, cmd if i == 0 else retido, clarao and i == 0)
+            self.passo(dt / passos, cmd if i == 0 else retido, clarao and i == 0)
             if self.estado != "jogando":
                 break
-            if not self.dialogo and self.lume.energia < 100.:
-                self.lume.atualizar_brilho(subpasso, self.combate)
         sinal_da_vigia = licao_vespera.atualizar(self)
         gestos_npc.atualizar_presenca(self, sinal_da_vigia)
         from .descoberta import revelar
@@ -1209,7 +1154,7 @@ class Jornada:
         for o in self.objetos:
             if o.tipo == "orvalho" and l.rect.inflate(16, 18).collidepoint(o.x, o.y):
                 self.flags.add(o.id)
-                l.ganhar_brilho(20.)
+                l.energia = min(100., l.energia + 20)
                 self.pontuacao += 10
                 self.eventos.append("coleta")
         if self.tranca_fechada and l.rect.centerx > MEIO+20 and "viu_vigia" not in self.flags:
@@ -1261,7 +1206,7 @@ class Jornada:
                 if serie_anterior != l.arma.serie and not clarao and self.boss.contato_corte:
                     self.registrar_impacto(self.boss.contato_corte, self.boss.vencido)
             if 'gota_final' in eventos:
-                l.garantir_brilho(32. + 5*self.boss.aliados)
+                l.energia=max(l.energia,32.+5*self.boss.aliados)
                 self.notificar('Orvalho do ninho: um pulso guardado. K perto da marca devolve o sinal.',5.)
             if "dano_jogador" in eventos: self.ferir()
             if self.boss.vencido:
@@ -1292,8 +1237,8 @@ class Jornada:
     def recuperar_abate(self,vida=3.,brilho=8.):
         l=self.lume
         if l.vida<=0:return
-        ganho=(min(100.,l.vida+vida)-l.vida,l.ganhar_brilho(brilho))
-        l.vida+=ganho[0]
+        ganho=(min(100.,l.vida+vida)-l.vida,min(100.,l.energia+brilho)-l.energia)
+        l.vida+=ganho[0];l.energia+=ganho[1]
         if any(ganho):
             l.ganho_abate=ganho;l.abate_ate=self.tempo+1.4;self.eventos.append('coleta')
 
@@ -1307,8 +1252,7 @@ class Jornada:
         l=self.lume
         if l.vida<=0:return
         l.combo_acertos+=1
-        l.adiar_recarga_passiva()
-        l.ganhar_brilho(.35*min(8.,1.25**min(10,l.combo_acertos//3)))
+        l.energia=min(100.,l.energia+.35*min(8.,1.25**min(10,l.combo_acertos//3)))
 
     def combater_inimigos(self, dt, golpe, clarao, *, pos_pouso=None, reforcos=None):
         from .encontros import coordenar
